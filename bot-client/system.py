@@ -1225,6 +1225,15 @@ VALID_TRACKS = [
 
 RALLY_TRACKS = ["BL3", "BL3R", "FE5", "FE5R", "FE6", "FE6R"]
 TARMAC_TRACKS = [t for t in VALID_TRACKS if t not in RALLY_TRACKS]
+NO_LIGHTS_CAR_MASK = 128 | 524288 | 2048 | 16384 | 262144  # MRT, FBM, FOX, FO8, BF1
+
+def _track_has_floodlights(track: str) -> bool:
+    t_up = str(track or "").strip().upper()
+    if not t_up:
+        return True
+    if t_up.startswith("RO") or t_up in RALLY_TRACKS:
+        return False
+    return True
 
 # Classes that must stay on Tarmac (Slicks, Formula, Kart)
 TARMAC_ONLY_CLASSES = [
@@ -1309,7 +1318,7 @@ def get_expected_lap_time_ms(track: str, class_name: str) -> float:
     return expected_hours * 3600.0 * 1000.0
 
 
-def calculate_laps(track: str, class_name: str, duration_min: int = 10) -> int:
+def calculate_laps(track: str, class_name: str, duration_min: int = 10, avg_w_per_kg: Optional[float] = None) -> int:
     # Handle Reverse/Club suffix (assume same length approx, or strip)
     # BL1R -> BL1. BL2C is gone.
     base_track = track[:3] # BL1, SO4
@@ -1363,7 +1372,17 @@ def calculate_laps(track: str, class_name: str, duration_min: int = 10) -> int:
 
     length_km = TRACK_LENGTHS.get(base_track, TRACK_LENGTHS.get(track, 3.0))
     speed_kmh = CLASS_SPEEDS.get(class_name, 150)
-    
+    if avg_w_per_kg is not None and float(avg_w_per_kg) > 0:
+        wpkg_speed = max(90, min(250, int(68 + 5.6 * math.sqrt(max(10.0, float(avg_w_per_kg))))))
+        cls_tokens = [tok.strip().upper() for tok in str(class_name or "").split("+") if tok.strip()]
+        aero_classes = {"GT3", "GT4", "JGT", "PROTOTYPE", "MOD_F1"}
+        if any(tok in aero_classes for tok in cls_tokens):
+            speed_kmh = max(wpkg_speed, speed_kmh)
+        elif "BIKE" in cls_tokens:
+            speed_kmh = min(210, wpkg_speed)
+        else:
+            speed_kmh = wpkg_speed
+
     dist_needed = (speed_kmh * duration_min) / 60.0
     laps = int(round(dist_needed / length_km))
     return max(2, laps) # Minimum 2 laps
@@ -1458,6 +1477,50 @@ def _normalize_category_arg(arg: str) -> Optional[str]:
         return up
     return CATEGORY_ALIASES.get(up)
 
+def _select_balanced_mod_rivals(items: List[Dict], max_cars: int) -> List[Dict]:
+    if not items:
+        return []
+    with_wpkg = [it for it in items if it.get("w_per_kg")]
+    seed = random.choice(with_wpkg if with_wpkg else items)
+    if max_cars <= 1 or len(items) <= 1:
+        return [seed]
+
+    if seed.get("w_per_kg"):
+        sw = float(seed["w_per_kg"])
+        peers = [it for it in items if it["id"] != seed["id"] and it.get("w_per_kg")]
+        in_band = [
+            it for it in peers
+            if abs(float(it["w_per_kg"]) - sw) / max(sw, 1.0) <= 0.22
+        ]
+        if not in_band and sw >= 80:
+            widened = [
+                it for it in peers
+                if abs(float(it["w_per_kg"]) - sw) / max(sw, 1.0) <= 0.28
+            ]
+            widened.sort(key=lambda it: (0 if it.get("drive") == seed.get("drive") else 1, abs(float(it["w_per_kg"]) - sw)))
+            lo, hi = sw, sw
+            for it in widened:
+                w = float(it["w_per_kg"])
+                nlo, nhi = min(lo, w), max(hi, w)
+                if nhi / max(nlo, 1.0) <= 1.60:
+                    in_band.append(it)
+                    lo, hi = nlo, nhi
+
+        if not in_band:
+            return [seed]
+
+        in_band.sort(key=lambda it: (0 if it.get("drive") == seed.get("drive") else 1, abs(float(it["w_per_kg"]) - sw)))
+        need = max_cars - 1
+        if len(in_band) <= need:
+            chosen_peers = in_band
+        else:
+            tight_pool = in_band[:max(need, 2 * need)]
+            chosen_peers = random.sample(tight_pool, need)
+        return [seed] + chosen_peers
+
+    return items if len(items) <= max_cars else random.sample(items, max_cars)
+
+
 def _build_mod_category_pool(allowed_classes: List[str], ignore_filter: bool = False) -> List[Dict]:
     grouped: Dict[str, List[Dict]] = {}
     with STATE.lock:
@@ -1469,7 +1532,16 @@ def _build_mod_category_pool(allowed_classes: List[str], ignore_filter: bool = F
         cat = _resolve_mod_category(m)
         if cat == "OTHER":
             continue
-        grouped.setdefault(cat, []).append({"name": m.get("name") or mid, "id": mid})
+        default_lights = cat not in ("MOD_FORMULA", "MOD_F1")
+        default_dirt = cat in ("RALLY", "BUGGY")
+        grouped.setdefault(cat, []).append({
+            "name": m.get("name") or mid,
+            "id": mid,
+            "w_per_kg": m.get("w_per_kg"),
+            "drive": m.get("drive"),
+            "has_headlights": bool(m["has_headlights"]) if "has_headlights" in m else default_lights,
+            "dirt_capable": bool(m["dirt_capable"]) if "dirt_capable" in m else default_dirt,
+        })
 
     pool = []
     for cat in MOD_CATEGORY_NAMES:
@@ -1479,13 +1551,18 @@ def _build_mod_category_pool(allowed_classes: List[str], ignore_filter: bool = F
         if not ignore_filter and allowed_classes and cat not in allowed_classes:
             continue
         pick_n = min(len(items), MOD_CATEGORY_MAX_CARS.get(cat, 4))
-        chosen = items if len(items) <= pick_n else random.sample(items, pick_n)
+        chosen = _select_balanced_mod_rivals(items, pick_n)
+        wpkgs = [float(it["w_per_kg"]) for it in chosen if it.get("w_per_kg")]
+        avg_wpkg = round(sum(wpkgs) / len(wpkgs), 1) if wpkgs else None
         pool.append({
             "name": cat,
             "cars": [it["name"] for it in chosen],
             "code": 0,
             "mod_ids": [it["id"] for it in chosen],
             "is_mod_cat": True,
+            "has_headlights": all(it.get("has_headlights", True) for it in chosen),
+            "dirt_capable": all(it.get("dirt_capable", False) for it in chosen),
+            "avg_w_per_kg": avg_wpkg,
         })
     return pool
 
@@ -1503,11 +1580,15 @@ def generate_balanced_config(
     # Check for Admin Override
     override_cars = getattr(STATE, 'allowed_cars_filter', None) if not forced_category else None
     mod_id = None
+    has_headlights = True
+    requires_tarmac = False
+    avg_w_per_kg = None
     
     if override_cars:
         # User defined cars
         cls_code = override_cars
         cls_name = "Admin Selection"
+        has_headlights = not bool(cls_code & NO_LIGHTS_CAR_MASK)
         # We don't easily know if it's TARMAC or RALLY without looking up cars.
         possible_tracks = VALID_TRACKS
     else:
@@ -1563,11 +1644,14 @@ def generate_balanced_config(
         car_names_list = []
         mod_ids = []
         combined_class_names = []
+        wpkg_values = []
         
         for c in selected_classes:
             cls_code |= c['code']
             car_names_list.extend(c['cars'])
             combined_class_names.append(c['name'])
+            if c.get('avg_w_per_kg'):
+                wpkg_values.append(float(c['avg_w_per_kg']))
             if c.get('mod_ids'):
                 for mid in c['mod_ids']:
                     if mid not in mod_ids:
@@ -1583,19 +1667,34 @@ def generate_balanced_config(
         else:
             car_names = f"{cls_name} ({len(car_names_list)} cars)"
         mod_id = ",".join(mod_ids) if mod_ids else None
+        avg_w_per_kg = round(sum(wpkg_values) / len(wpkg_values), 1) if wpkg_values else None
+        has_headlights = all(
+            c.get("has_headlights", True)
+            and (c["name"] not in ("MRT", "FBM", "FOX", "FO8", "BF1", "MOD_FORMULA", "MOD_F1"))
+            for c in selected_classes
+        )
     
         # Filter tracks based on class type (keep RALLY and BUGGY eligible for Rally tracks)
         possible_tracks = VALID_TRACKS
         
         # If any selected class requires tarmac or is a big class, restrict tracks
-        requires_tarmac = any(c in TARMAC_ONLY_CLASSES for c in combined_class_names)
+        requires_tarmac = any(
+            (c["name"] in TARMAC_ONLY_CLASSES)
+            or (c.get("is_mod_cat") and not c.get("dirt_capable", False))
+            for c in selected_classes
+        )
         is_big = any(c in BIG_CLASSES for c in combined_class_names)
+        all_rally_offroad = all(c["name"] in ("RALLY", "BUGGY") for c in selected_classes)
         
         if requires_tarmac:
             possible_tracks = TARMAC_TRACKS
             
         if is_big:
             possible_tracks = [t for t in possible_tracks if t not in SMALL_TRACKS]
+
+        if not requires_tarmac and all_rally_offroad and RALLY_TRACKS:
+            if random.random() < 0.5:
+                possible_tracks = list(RALLY_TRACKS)
 
     if not possible_tracks: possible_tracks = VALID_TRACKS # Fallback
     
@@ -1632,7 +1731,16 @@ def generate_balanced_config(
     else:
         pass # Already combined above
 
-    return {"track": track, "cars": cls_code, "name": f"{track} - {car_names}", "class": cls_name, "mod_id": mod_id}
+    return {
+        "track": track,
+        "cars": cls_code,
+        "name": f"{track} - {car_names}",
+        "class": cls_name,
+        "mod_id": mod_id,
+        "has_headlights": has_headlights,
+        "dirt_capable": not requires_tarmac,
+        "avg_w_per_kg": avg_w_per_kg,
+    }
 
 # --- Generate voting options (AHORA 5 OPCIONES) ---
 def generate_random_voting_options() -> List[Dict]:
@@ -1645,7 +1753,16 @@ def generate_random_voting_options() -> List[Dict]:
         key = (config["track"], config["cars"], config.get("mod_id") or "")
         if key in used: continue
         used.add(key)
-        options.append({"name": config["name"], "track": config["track"], "cars": config["cars"], "mod_id": config.get("mod_id"), "class": config.get("class")})
+        options.append({
+            "name": config["name"],
+            "track": config["track"],
+            "cars": config["cars"],
+            "mod_id": config.get("mod_id"),
+            "class": config.get("class"),
+            "has_headlights": config.get("has_headlights", True),
+            "dirt_capable": config.get("dirt_capable", False),
+            "avg_w_per_kg": config.get("avg_w_per_kg"),
+        })
     return options
 def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = None, allow_standard: bool = True, config: Dict = None, forced_category: Optional[str] = None):
     with STATE.lock:
@@ -1718,32 +1835,35 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     broadcast_localized('changing_track_wait')
     time.sleep(10.0)
     
-    # --- Logic: Determine Class & Safe Weather ---
+    # --- Logic: Determine Headlights & Safe Lighting/Weather ---
     NO_LIGHTS_CLASSES = ["MRT", "FBM", "FOX", "FO8", "BF1", "MOD_FORMULA", "MOD_F1", "FORMULA"]
-    is_formula = False
-    
-    # Heuristic: Check if config name or class implies formula
+    has_headlights = config.get('has_headlights')
+    if not isinstance(has_headlights, bool):
+        has_headlights = True
+    if base_cars & NO_LIGHTS_CAR_MASK:
+        has_headlights = False
     cfg_cls_up = str(config.get('class') or '').upper()
-    if any(c in cfg_cls_up for c in NO_LIGHTS_CLASSES):
-        is_formula = True
-    elif any(c in config['name'].upper() for c in NO_LIGHTS_CLASSES):
-         is_formula = True
+    cfg_name_up = str(config.get('name') or '').upper()
+    if any(c in cfg_cls_up or c in cfg_name_up for c in NO_LIGHTS_CLASSES):
+        has_headlights = False
+    track_has_flood = _track_has_floodlights(config['track'])
 
     # Randomize Wind (0: None/Low, 1: Low/High, 2: Strong)
     r_wind = random.randint(0, 2)
     
     # Randomize Weather (1: Day, 2: Sunset, 3: Night)
-    # If Formula, restrict to 1-2
-    allowed_weather = [1, 2]
-    if not is_formula:
-        allowed_weather.append(3)
-        
+    allowed_weather = [1, 2] if (not has_headlights and not track_has_flood) else [1, 2, 3]
     r_weather = random.choice(allowed_weather)
 
     # Set Track & Weather (IS_MST)
     qual_mins = STATE.config.get('qualify_duration', 8)
     race_laps_cfg = STATE.config.get('race_laps', 0)
-    laps = race_laps_cfg if race_laps_cfg > 0 else calculate_laps(config['track'], config.get('class') or config['name'], 10)
+    laps = race_laps_cfg if race_laps_cfg > 0 else calculate_laps(
+        config['track'],
+        config.get('class') or config['name'],
+        10,
+        avg_w_per_kg=config.get('avg_w_per_kg'),
+    )
     
     # Command: /track [TRACK] [WEATHER] /qual [MINS] /laps [LAPS] /wind [WIND]
     cmd_str = f"/track {config['track']} /weather {r_weather} /qual {qual_mins} /laps {laps} /wind {r_wind}"
@@ -1767,41 +1887,36 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     broadcast_localized("track_loaded")
 
     # --- Random Time (New 0.7G+ Command) ---
-    valid_hours = list(range(0, 24))
-    
-    # Rockingham has no floodlights -> No Night for No-Light cars
-    if is_formula and config['track'].startswith("RO"):
-         valid_hours = list(range(7, 18)) # 07:00 - 17:59
-         
+    if not has_headlights and not track_has_flood:
+        valid_hours = list(range(7, 17)) # 07:00 - 16:45 (Daylight only without floodlights)
+    else:
+        valid_hours = list(range(0, 24))
+
     r_hour = random.choice(valid_hours)
     r_min = random.choice([0, 15, 30, 45])
     send_message(f"/time set {r_hour:02}:{r_min:02}")
-    
-    # Auto Floodlights based on time and class
-    # Formula/No-Headlight Classes logic
-    # NO_LIGHTS_CLASSES = ["MRT", "FBM", "FOX", "FO8", "BF1"] # Already defined above
-    
-    # Check override - ALREADY DONE ABOVE
-    # is_formula = False ...
 
-
-    # Night logic for lights
-    night_start = 17 
-    night_end = 7
-    is_night = (r_hour >= night_start or r_hour < night_end)
-
+    # Night & Circuit Floodlight Logic
+    is_night = (r_hour >= 17 or r_hour < 7)
+    lights_label = None
     if is_night:
-        send_message("/flood yes")
-        if is_formula:
-             logging.info("Formula Class at Night: Floodlights forced ON.")
+        if not has_headlights:
+            send_message("/flood yes")
+            lights_label = "Flood ON"
+            logging.info(f"No-headlight class at night on {config['track']}: Floodlights forced ON.")
+        elif track_has_flood and random.random() < 0.65:
+            send_message("/flood yes")
+            lights_label = "Flood ON"
+        else:
+            send_message("/flood no")
+            lights_label = "Headlights Only"
     else:
         send_message("/flood no")
     
-    # Report Config
+    # Report Config (kept concise to stay within 63-byte IS_MST limit)
     wind_desc = ["Low", "High", "Strong"][r_wind]
-    weather_desc = {1: "Day", 2: "Sunset", 3: "Night"}.get(r_weather, "Custom Time")
-    
-    msg = f"^3Random Config: ^7{config['name']} ^3@ ^7{config['track']} (Time {r_hour:02}:{r_min:02}, Wind {wind_desc})"
+    lights_part = f"{lights_label}, " if lights_label else ""
+    msg = f"^3Random: ^7{config['track']} (Time {r_hour:02}:{r_min:02}, {lights_part}Wind {wind_desc})"
     send_message(msg)
 
     time.sleep(0.5)

@@ -6,7 +6,14 @@
     "category": "TOURING",
     "score": 5,
     "votes": 29,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 187,
+    "mass_kg": 1380,
+    "w_per_kg": 136,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "AV-XR 20 GS.E",
@@ -15,7 +22,14 @@
     "category": "TOURING",
     "score": 4.96,
     "votes": 39,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 147,
+    "mass_kg": 1220,
+    "w_per_kg": 120,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FERRA JGT",
@@ -24,7 +38,14 @@
     "category": "JGT",
     "score": 4.94,
     "votes": 60,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 224,
+    "mass_kg": 1051,
+    "w_per_kg": 213,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "AV-XR 20 GR.TURBO",
@@ -33,7 +54,14 @@
     "category": "TOURING",
     "score": 4.92,
     "votes": 49,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 183,
+    "mass_kg": 1270,
+    "w_per_kg": 144,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SKODA FELICIA KIT CAR",
@@ -42,7 +70,14 @@
     "category": "RALLY",
     "score": 4.92,
     "votes": 78,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 129,
+    "mass_kg": 838,
+    "w_per_kg": 154,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "GT-V34 MINE9",
@@ -51,7 +86,14 @@
     "category": "TOURING",
     "score": 4.9,
     "votes": 80,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 463,
+    "mass_kg": 1450,
+    "w_per_kg": 320,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DORITO LUCY 130R",
@@ -60,7 +102,14 @@
     "category": "TOURING",
     "score": 4.9,
     "votes": 49,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 92,
+    "mass_kg": 1136,
+    "w_per_kg": 81,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SKODA 110 L RALLYE",
@@ -69,7 +118,14 @@
     "category": "RALLY",
     "score": 4.9,
     "votes": 55,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 82,
+    "mass_kg": 789,
+    "w_per_kg": 104,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "2020 HIRO CCF2 CUP",
@@ -78,7 +134,14 @@
     "category": "TOURING",
     "score": 4.88,
     "votes": 25,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 144,
+    "mass_kg": 1147,
+    "w_per_kg": 125,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DORITO ASTRO 1000",
@@ -87,7 +150,14 @@
     "category": "TOURING",
     "score": 4.88,
     "votes": 48,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 94,
+    "mass_kg": 918,
+    "w_per_kg": 102,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "VSI-V2000",
@@ -96,7 +166,14 @@
     "category": "TOURING",
     "score": 4.88,
     "votes": 142,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 184,
+    "mass_kg": 1266,
+    "w_per_kg": 146,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "RB4 SUPERTOURER",
@@ -105,7 +182,14 @@
     "category": "TOURING",
     "score": 4.88,
     "votes": 51,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 216,
+    "mass_kg": 1040,
+    "w_per_kg": 208,
+    "drive": "FWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SALIVA C13",
@@ -114,7 +198,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 153,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 236,
+    "mass_kg": 1129,
+    "w_per_kg": 209,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DORITO JGT",
@@ -123,7 +214,14 @@
     "category": "JGT",
     "score": 4.86,
     "votes": 73,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 223,
+    "mass_kg": 1050,
+    "w_per_kg": 213,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CAMMERA JGT",
@@ -132,7 +230,14 @@
     "category": "JGT",
     "score": 4.86,
     "votes": 102,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 224,
+    "mass_kg": 1050,
+    "w_per_kg": 213,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "IMPREZZIVE C8",
@@ -141,7 +246,14 @@
     "category": "RALLY",
     "score": 4.86,
     "votes": 99,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 206,
+    "mass_kg": 1250,
+    "w_per_kg": 164,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "RCS V6",
@@ -150,7 +262,14 @@
     "category": "TOURING",
     "score": 4.86,
     "votes": 89,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 170,
+    "mass_kg": 1335,
+    "w_per_kg": 128,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DORITO FD7",
@@ -159,7 +278,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 127,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 206,
+    "mass_kg": 1272,
+    "w_per_kg": 162,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "POSCHER 595",
@@ -168,7 +294,14 @@
     "category": "STREET",
     "score": 4.84,
     "votes": 38,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 379,
+    "mass_kg": 1345,
+    "w_per_kg": 282,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ROADSTER JGT",
@@ -177,7 +310,14 @@
     "category": "JGT",
     "score": 4.84,
     "votes": 39,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 224,
+    "mass_kg": 1050,
+    "w_per_kg": 213,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "TROENO JGT",
@@ -186,7 +326,14 @@
     "category": "JGT",
     "score": 4.84,
     "votes": 57,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 224,
+    "mass_kg": 1050,
+    "w_per_kg": 213,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "IMPREZZIVE JGT",
@@ -195,7 +342,14 @@
     "category": "JGT",
     "score": 4.84,
     "votes": 78,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 223,
+    "mass_kg": 1050,
+    "w_per_kg": 213,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FK9_CUP",
@@ -204,7 +358,14 @@
     "category": "TOURING",
     "score": 4.82,
     "votes": 79,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 175,
+    "mass_kg": 1058,
+    "w_per_kg": 166,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "NASSEN GT33 R500",
@@ -213,7 +374,14 @@
     "category": "TOURING",
     "score": 4.82,
     "votes": 81,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 299,
+    "mass_kg": 1502,
+    "w_per_kg": 199,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MEMOLUTION 9",
@@ -222,7 +390,14 @@
     "category": "RALLY",
     "score": 4.82,
     "votes": 62,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 209,
+    "mass_kg": 1480,
+    "w_per_kg": 141,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "KINDAI V20",
@@ -231,7 +406,14 @@
     "category": "STREET",
     "score": 4.82,
     "votes": 84,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 150,
+    "mass_kg": 1188,
+    "w_per_kg": 126,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DORITO FD7 SR",
@@ -240,7 +422,14 @@
     "category": "STREET",
     "score": 4.82,
     "votes": 73,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 240,
+    "mass_kg": 1272,
+    "w_per_kg": 189,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "8JFZ SUPERCELESTRAL",
@@ -249,7 +438,14 @@
     "category": "TOURING",
     "score": 4.82,
     "votes": 171,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 245,
+    "mass_kg": 1510,
+    "w_per_kg": 162,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SILLY13",
@@ -258,7 +454,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 45,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 153,
+    "mass_kg": 1159,
+    "w_per_kg": 132,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V32 SC",
@@ -267,7 +470,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 76,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 209,
+    "mass_kg": 1437,
+    "w_per_kg": 145,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "2020 HIRO CCF2",
@@ -276,7 +486,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 68,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 164,
+    "mass_kg": 1215,
+    "w_per_kg": 135,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V34",
@@ -285,7 +502,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 71,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 243,
+    "mass_kg": 1560,
+    "w_per_kg": 156,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CAMMERA 730 TURBO",
@@ -294,7 +518,14 @@
     "category": "STREET",
     "score": 4.78,
     "votes": 207,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 207,
+    "mass_kg": 1231,
+    "w_per_kg": 168,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MZ-S ROADSTER",
@@ -303,7 +534,14 @@
     "category": "STREET",
     "score": 4.76,
     "votes": 69,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 148,
+    "mass_kg": 874,
+    "w_per_kg": 169,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SILLY15 DGP",
@@ -312,7 +550,14 @@
     "category": "STREET",
     "score": 4.76,
     "votes": 87,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 380,
+    "mass_kg": 1245,
+    "w_per_kg": 306,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "IMPREZZIVE B2",
@@ -321,7 +566,14 @@
     "category": "RALLY",
     "score": 4.76,
     "votes": 130,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 257,
+    "mass_kg": 1270,
+    "w_per_kg": 202,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "BARSTOW MUSCLE IV",
@@ -330,7 +582,14 @@
     "category": "STREET",
     "score": 4.74,
     "votes": 66,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 251,
+    "mass_kg": 1595,
+    "w_per_kg": 157,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "EM30 GR-A",
@@ -339,7 +598,14 @@
     "category": "TOURING",
     "score": 4.74,
     "votes": 123,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 246,
+    "mass_kg": 940,
+    "w_per_kg": 262,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DODGO CHAMENGER RST",
@@ -348,7 +614,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 87,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 595,
+    "mass_kg": 1911,
+    "w_per_kg": 311,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ADDA AR-EIGHT V10",
@@ -357,7 +630,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 136,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 455,
+    "mass_kg": 1645,
+    "w_per_kg": 277,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "8JFZ VRS-R",
@@ -366,7 +646,14 @@
     "category": "TOURING",
     "score": 4.72,
     "votes": 85,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 440,
+    "mass_kg": 1445,
+    "w_per_kg": 305,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DODGO CHARGOR STR",
@@ -375,7 +662,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 80,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 594,
+    "mass_kg": 2080,
+    "w_per_kg": 286,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SALIVA15",
@@ -384,7 +678,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 73,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 182,
+    "mass_kg": 1234,
+    "w_per_kg": 147,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "EM30",
@@ -393,7 +694,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 120,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 176,
+    "mass_kg": 1200,
+    "w_per_kg": 146,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "XF TURBO 5",
@@ -402,7 +710,14 @@
     "category": "TOURING",
     "score": 4.68,
     "votes": 98,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 149,
+    "mass_kg": 1030,
+    "w_per_kg": 144,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "8JFZ NAGATA SPEC",
@@ -411,7 +726,14 @@
     "category": "TOURING",
     "score": 4.66,
     "votes": 71,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 671,
+    "mass_kg": 1520,
+    "w_per_kg": 441,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ESPRESSO D",
@@ -420,7 +742,14 @@
     "category": "STREET",
     "score": 4.66,
     "votes": 61,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 97,
+    "mass_kg": 703,
+    "w_per_kg": 138,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BLACKBIRD",
@@ -429,7 +758,14 @@
     "category": "STREET",
     "score": 4.66,
     "votes": 164,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 445,
+    "mass_kg": 1096,
+    "w_per_kg": 406,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ACOSTA STARLIN",
@@ -438,7 +774,14 @@
     "category": "STREET",
     "score": 4.66,
     "votes": 120,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 213,
+    "mass_kg": 880,
+    "w_per_kg": 242,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BACALHAU",
@@ -447,7 +790,14 @@
     "category": "TOURING",
     "score": 4.64,
     "votes": 205,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 148,
+    "mass_kg": 1833,
+    "w_per_kg": 81,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PANTHER SILHOUETTE RACER",
@@ -456,7 +806,14 @@
     "category": "TOURING",
     "score": 4.62,
     "votes": 50,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 447,
+    "mass_kg": 945,
+    "w_per_kg": 473,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "XF TURBO 5 RALLYE",
@@ -465,7 +822,14 @@
     "category": "RALLY",
     "score": 4.6,
     "votes": 54,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 261,
+    "mass_kg": 851,
+    "w_per_kg": 307,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "FT1SC",
@@ -474,7 +838,14 @@
     "category": "STREET",
     "score": 4.6,
     "votes": 88,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 64,
+    "mass_kg": 655,
+    "w_per_kg": 97,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FAIK TOPO CUP",
@@ -483,7 +854,14 @@
     "category": "TOURING",
     "score": 4.58,
     "votes": 65,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 134,
+    "mass_kg": 1047,
+    "w_per_kg": 128,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LAURENT COIL CUP",
@@ -492,7 +870,14 @@
     "category": "TOURING",
     "score": 4.56,
     "votes": 53,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 149,
+    "mass_kg": 1035,
+    "w_per_kg": 144,
+    "drive": "FWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FZ50 GT",
@@ -501,7 +886,14 @@
     "category": "TOURING",
     "score": 4.52,
     "votes": 53,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 335,
+    "mass_kg": 1350,
+    "w_per_kg": 248,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "IBUSHA SAGA",
@@ -510,7 +902,14 @@
     "category": "STREET",
     "score": 4.52,
     "votes": 85,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 90,
+    "mass_kg": 1300,
+    "w_per_kg": 70,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BZ30 ROADSTER",
@@ -519,7 +918,14 @@
     "category": "STREET",
     "score": 4.5,
     "votes": 90,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 111,
+    "mass_kg": 1242,
+    "w_per_kg": 89,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SALIVA15 HIBINO SPEC",
@@ -528,7 +934,14 @@
     "category": "STREET",
     "score": 4.48,
     "votes": 41,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 895,
+    "mass_kg": 1319,
+    "w_per_kg": 679,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "TALOT SUNS LOMIS",
@@ -537,7 +950,14 @@
     "category": "STREET",
     "score": 4.46,
     "votes": 85,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 184,
+    "mass_kg": 1000,
+    "w_per_kg": 184,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GM_SST_GARLAND",
@@ -546,7 +966,14 @@
     "category": "TOURING",
     "score": 4.38,
     "votes": 84,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 202,
+    "mass_kg": 1050,
+    "w_per_kg": 192,
+    "drive": "AWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FXO SUPERTOURER",
@@ -555,7 +982,14 @@
     "category": "TOURING",
     "score": 4.34,
     "votes": 57,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 206,
+    "mass_kg": 992,
+    "w_per_kg": 208,
+    "drive": "FWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "JDX100",
@@ -564,7 +998,14 @@
     "category": "STREET",
     "score": 4.34,
     "votes": 299,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 314,
+    "mass_kg": 1427,
+    "w_per_kg": 220,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BZ30 ROADSTER SPORT",
@@ -573,7 +1014,14 @@
     "category": "STREET",
     "score": 4.26,
     "votes": 66,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 241,
+    "mass_kg": 1368,
+    "w_per_kg": 176,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SOUTH CITY CAB",
@@ -582,7 +1030,14 @@
     "category": "OTHER",
     "score": 5,
     "votes": 21,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 51,
+    "mass_kg": 1629,
+    "w_per_kg": 32,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MITOSHI REVO 5",
@@ -591,7 +1046,14 @@
     "category": "RALLY",
     "score": 4.94,
     "votes": 78,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 209,
+    "mass_kg": 1278,
+    "w_per_kg": 164,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "PRODIGY AWD",
@@ -600,7 +1062,14 @@
     "category": "STREET",
     "score": 4.94,
     "votes": 36,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 77,
+    "mass_kg": 1077,
+    "w_per_kg": 72,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "XR11 GT 1.6",
@@ -609,7 +1078,14 @@
     "category": "STREET",
     "score": 4.94,
     "votes": 92,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 96,
+    "mass_kg": 950,
+    "w_per_kg": 101,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SKODA 110 L",
@@ -618,7 +1094,14 @@
     "category": "STREET",
     "score": 4.92,
     "votes": 53,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 36,
+    "mass_kg": 801,
+    "w_per_kg": 44,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CHORUS ATTENDANZE XT-Z 4R",
@@ -627,7 +1110,14 @@
     "category": "STREET",
     "score": 4.92,
     "votes": 110,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 47,
+    "mass_kg": 740,
+    "w_per_kg": 64,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SKODA FELICIA",
@@ -636,7 +1126,14 @@
     "category": "STREET",
     "score": 4.9,
     "votes": 71,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 43,
+    "mass_kg": 906,
+    "w_per_kg": 47,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SWIRL SPORT 06 CUP",
@@ -645,7 +1142,14 @@
     "category": "TOURING",
     "score": 4.9,
     "votes": 100,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 169,
+    "mass_kg": 959,
+    "w_per_kg": 176,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MERSOLES A63 AGM S",
@@ -654,7 +1158,14 @@
     "category": "STREET",
     "score": 4.88,
     "votes": 63,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 430,
+    "mass_kg": 1903,
+    "w_per_kg": 226,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V 2600GTX",
@@ -663,7 +1174,14 @@
     "category": "STREET",
     "score": 4.88,
     "votes": 59,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 176,
+    "mass_kg": 1165,
+    "w_per_kg": 151,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V 2000GTV",
@@ -672,7 +1190,14 @@
     "category": "STREET",
     "score": 4.88,
     "votes": 52,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 118,
+    "mass_kg": 1147,
+    "w_per_kg": 103,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SLX180 TYPEX",
@@ -681,7 +1206,14 @@
     "category": "STREET",
     "score": 4.88,
     "votes": 58,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 174,
+    "mass_kg": 1159,
+    "w_per_kg": 150,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ROKU TROENO",
@@ -690,7 +1222,14 @@
     "category": "STREET",
     "score": 4.88,
     "votes": 77,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 159,
+    "mass_kg": 951,
+    "w_per_kg": 167,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-S 31",
@@ -699,7 +1238,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 30,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 160,
+    "mass_kg": 1425,
+    "w_per_kg": 112,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SHAKE R500",
@@ -708,7 +1254,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 48,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 494,
+    "mass_kg": 1738,
+    "w_per_kg": 284,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ADDA R-ATE PERFORMANCE",
@@ -717,7 +1270,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 36,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 456,
+    "mass_kg": 1650,
+    "w_per_kg": 276,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "OVAL STREET STOCK",
@@ -726,7 +1286,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 31,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 273,
+    "mass_kg": 1511,
+    "w_per_kg": 180,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SKODA FERAT VAMPIRE RSR",
@@ -735,7 +1302,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 23,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 76,
+    "mass_kg": 846,
+    "w_per_kg": 90,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA A36 N POWER",
@@ -744,7 +1318,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 115,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 233,
+    "mass_kg": 1454,
+    "w_per_kg": 160,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SLX180 DRIFT",
@@ -753,7 +1334,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 91,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 247,
+    "mass_kg": 1181,
+    "w_per_kg": 209,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LEMON FANTOMAS",
@@ -762,7 +1350,14 @@
     "category": "STREET",
     "score": 4.86,
     "votes": 69,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 92,
+    "mass_kg": 1104,
+    "w_per_kg": 84,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SUBA S1",
@@ -771,7 +1366,14 @@
     "category": "STREET",
     "score": 4.84,
     "votes": 82,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 231,
+    "mass_kg": 1440,
+    "w_per_kg": 161,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DIAMOND",
@@ -780,7 +1382,14 @@
     "category": "STREET",
     "score": 4.84,
     "votes": 46,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 149,
+    "mass_kg": 2064,
+    "w_per_kg": 72,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA N5 BASCO",
@@ -789,7 +1398,14 @@
     "category": "STREET",
     "score": 4.84,
     "votes": 63,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 460,
+    "mass_kg": 1890,
+    "w_per_kg": 243,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CIVIL TS-R",
@@ -798,7 +1414,14 @@
     "category": "STREET",
     "score": 4.84,
     "votes": 120,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 164,
+    "mass_kg": 1262,
+    "w_per_kg": 130,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SLX180",
@@ -807,7 +1430,14 @@
     "category": "STREET",
     "score": 4.84,
     "votes": 70,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 115,
+    "mass_kg": 1203,
+    "w_per_kg": 96,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SWIRL SPORT 06 MS",
@@ -816,7 +1446,14 @@
     "category": "STREET",
     "score": 4.82,
     "votes": 24,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 164,
+    "mass_kg": 1068,
+    "w_per_kg": 154,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "POCHETTE 642",
@@ -825,7 +1462,14 @@
     "category": "STREET",
     "score": 4.82,
     "votes": 41,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 73,
+    "mass_kg": 935,
+    "w_per_kg": 78,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MERSOLES W192E REVO2",
@@ -834,7 +1478,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 75,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 175,
+    "mass_kg": 1288,
+    "w_per_kg": 136,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "HIMALAYA SIX",
@@ -843,7 +1494,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 31,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 35,
+    "mass_kg": 1534,
+    "w_per_kg": 23,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PROSTOCK DRAGSTER",
@@ -852,7 +1510,14 @@
     "category": "OTHER",
     "score": 4.8,
     "votes": 41,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 1031,
+    "mass_kg": 1137,
+    "w_per_kg": 907,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "VGI-6 SOON",
@@ -861,7 +1526,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 63,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 157,
+    "mass_kg": 1048,
+    "w_per_kg": 150,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MZG SEDAN",
@@ -870,7 +1542,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 126,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 286,
+    "mass_kg": 1711,
+    "w_per_kg": 167,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "VGI-6 TEDAVI",
@@ -879,7 +1558,14 @@
     "category": "STREET",
     "score": 4.8,
     "votes": 92,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 165,
+    "mass_kg": 1092,
+    "w_per_kg": 151,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA A34 N POWER",
@@ -888,7 +1574,14 @@
     "category": "STREET",
     "score": 4.78,
     "votes": 173,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 250,
+    "mass_kg": 1644,
+    "w_per_kg": 152,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "TOTOYA SUPER MKIV",
@@ -897,7 +1590,14 @@
     "category": "STREET",
     "score": 4.78,
     "votes": 44,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 238,
+    "mass_kg": 1590,
+    "w_per_kg": 150,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FK-9",
@@ -906,7 +1606,14 @@
     "category": "STREET",
     "score": 4.78,
     "votes": 108,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 137,
+    "mass_kg": 1083,
+    "w_per_kg": 127,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BD9115",
@@ -915,7 +1622,14 @@
     "category": "STREET",
     "score": 4.78,
     "votes": 64,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 168,
+    "mass_kg": 1115,
+    "w_per_kg": 151,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SWIRL SPORT 06",
@@ -924,7 +1638,14 @@
     "category": "STREET",
     "score": 4.78,
     "votes": 182,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 93,
+    "mass_kg": 1051,
+    "w_per_kg": 88,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FEND TORUS",
@@ -933,7 +1654,14 @@
     "category": "STREET",
     "score": 4.76,
     "votes": 46,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 272,
+    "mass_kg": 1799,
+    "w_per_kg": 151,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BOLO 1.4 TSE",
@@ -942,7 +1670,14 @@
     "category": "STREET",
     "score": 4.74,
     "votes": 51,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 105,
+    "mass_kg": 1215,
+    "w_per_kg": 86,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LARGE COVER-LWB",
@@ -951,7 +1686,14 @@
     "category": "STREET",
     "score": 4.74,
     "votes": 45,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 253,
+    "mass_kg": 2569,
+    "w_per_kg": 98,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PORCHETE TIGER GTS",
@@ -960,7 +1702,14 @@
     "category": "STREET",
     "score": 4.74,
     "votes": 54,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 324,
+    "mass_kg": 1960,
+    "w_per_kg": 165,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA N5 BASCO TUNE",
@@ -969,7 +1718,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 113,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 895,
+    "mass_kg": 1890,
+    "w_per_kg": 473,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA A30 N POWER EVO",
@@ -978,7 +1734,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 86,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 175,
+    "mass_kg": 1200,
+    "w_per_kg": 146,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "EMKO",
@@ -987,7 +1750,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 47,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 43,
+    "mass_kg": 848,
+    "w_per_kg": 51,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MZG SEDAN 63S",
@@ -996,7 +1766,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 75,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 375,
+    "mass_kg": 1789,
+    "w_per_kg": 210,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LAND ROAMER",
@@ -1005,7 +1782,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 43,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 171,
+    "mass_kg": 2058,
+    "w_per_kg": 83,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FEND TORUS T",
@@ -1014,7 +1798,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 36,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 311,
+    "mass_kg": 1599,
+    "w_per_kg": 194,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "VGI-6 SC",
@@ -1023,7 +1814,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 99,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 95,
+    "mass_kg": 1048,
+    "w_per_kg": 91,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LARGE COVER-SWB",
@@ -1032,7 +1830,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 32,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 375,
+    "mass_kg": 2462,
+    "w_per_kg": 152,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "UZOVKA",
@@ -1041,7 +1846,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 59,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 33,
+    "mass_kg": 825,
+    "w_per_kg": 40,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "N.400S",
@@ -1050,7 +1862,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 122,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 298,
+    "mass_kg": 1550,
+    "w_per_kg": 192,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CZR LUXURY SEDAN",
@@ -1059,7 +1878,14 @@
     "category": "STREET",
     "score": 4.7,
     "votes": 92,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 316,
+    "mass_kg": 1808,
+    "w_per_kg": 175,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LEMON DUCKLING",
@@ -1068,7 +1894,14 @@
     "category": "STREET",
     "score": 4.68,
     "votes": 32,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 10,
+    "mass_kg": 479,
+    "w_per_kg": 21,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "TOY YODA JT86",
@@ -1077,7 +1910,14 @@
     "category": "STREET",
     "score": 4.68,
     "votes": 92,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 152,
+    "mass_kg": 1232,
+    "w_per_kg": 123,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "POSCHER CAYNAM 718",
@@ -1086,7 +1926,14 @@
     "category": "STREET",
     "score": 4.68,
     "votes": 75,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 224,
+    "mass_kg": 1335,
+    "w_per_kg": 168,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FK-9 WILDSIDE",
@@ -1095,7 +1942,14 @@
     "category": "STREET",
     "score": 4.64,
     "votes": 35,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 232,
+    "mass_kg": 1050,
+    "w_per_kg": 221,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PZG COMPACT CITY",
@@ -1104,7 +1958,14 @@
     "category": "STREET",
     "score": 4.64,
     "votes": 62,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 61,
+    "mass_kg": 869,
+    "w_per_kg": 70,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "DASH 46",
@@ -1113,7 +1974,14 @@
     "category": "STREET",
     "score": 4.62,
     "votes": 98,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 252,
+    "mass_kg": 1534,
+    "w_per_kg": 164,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "HARITES",
@@ -1122,7 +1990,14 @@
     "category": "STREET",
     "score": 4.6,
     "votes": 58,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 178,
+    "mass_kg": 1718,
+    "w_per_kg": 104,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA N5",
@@ -1131,7 +2006,14 @@
     "category": "STREET",
     "score": 4.6,
     "votes": 122,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 460,
+    "mass_kg": 1888,
+    "w_per_kg": 244,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FRAUD WHEELER E2",
@@ -1140,7 +2022,14 @@
     "category": "STREET",
     "score": 4.6,
     "votes": 56,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 186,
+    "mass_kg": 1112,
+    "w_per_kg": 167,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "HADRAPLAN",
@@ -1149,7 +2038,14 @@
     "category": "STREET",
     "score": 4.6,
     "votes": 174,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 12,
+    "mass_kg": 310,
+    "w_per_kg": 38,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ADDA B6",
@@ -1158,7 +2054,14 @@
     "category": "STREET",
     "score": 4.58,
     "votes": 47,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 224,
+    "mass_kg": 1817,
+    "w_per_kg": 123,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ALICE 595",
@@ -1167,7 +2070,14 @@
     "category": "STREET",
     "score": 4.58,
     "votes": 56,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 444,
+    "mass_kg": 1730,
+    "w_per_kg": 257,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LEMON ADIEU",
@@ -1176,7 +2086,14 @@
     "category": "STREET",
     "score": 4.58,
     "votes": 49,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 42,
+    "mass_kg": 1027,
+    "w_per_kg": 41,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PZG COMPACT",
@@ -1185,7 +2102,14 @@
     "category": "STREET",
     "score": 4.58,
     "votes": 71,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 117,
+    "mass_kg": 920,
+    "w_per_kg": 128,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "XM-5 CUP",
@@ -1194,7 +2118,14 @@
     "category": "TOURING",
     "score": 4.58,
     "votes": 100,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 119,
+    "mass_kg": 908,
+    "w_per_kg": 131,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FAIK TOPO",
@@ -1203,7 +2134,14 @@
     "category": "STREET",
     "score": 4.56,
     "votes": 122,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 97,
+    "mass_kg": 1293,
+    "w_per_kg": 75,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PEEPEE50",
@@ -1212,7 +2150,14 @@
     "category": "STREET",
     "score": 4.5,
     "votes": 42,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 5,
+    "mass_kg": 100,
+    "w_per_kg": 51,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PZG RALLY",
@@ -1221,7 +2166,14 @@
     "category": "RALLY",
     "score": 4.5,
     "votes": 79,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 166,
+    "mass_kg": 983,
+    "w_per_kg": 169,
+    "drive": "FWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "XF COUPE TURBO",
@@ -1230,7 +2182,14 @@
     "category": "STREET",
     "score": 4.5,
     "votes": 70,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 151,
+    "mass_kg": 994,
+    "w_per_kg": 152,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SNAIL 1111",
@@ -1239,7 +2198,14 @@
     "category": "STREET",
     "score": 4.5,
     "votes": 125,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 26,
+    "mass_kg": 569,
+    "w_per_kg": 46,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FZ70 4GTS",
@@ -1248,7 +2214,14 @@
     "category": "STREET",
     "score": 4.48,
     "votes": 72,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 358,
+    "mass_kg": 1415,
+    "w_per_kg": 253,
+    "drive": "AWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "TT DRAGSTER",
@@ -1257,7 +2230,14 @@
     "category": "OTHER",
     "score": 4.46,
     "votes": 104,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 3130,
+    "mass_kg": 1054,
+    "w_per_kg": 2968,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "N.S80",
@@ -1266,7 +2246,14 @@
     "category": "STREET",
     "score": 4.46,
     "votes": 230,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 367,
+    "mass_kg": 1213,
+    "w_per_kg": 303,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "KORAMA R",
@@ -1275,7 +2262,14 @@
     "category": "STREET",
     "score": 4.42,
     "votes": 60,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 167,
+    "mass_kg": 1751,
+    "w_per_kg": 95,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SHARK C",
@@ -1284,7 +2278,14 @@
     "category": "STREET",
     "score": 4.42,
     "votes": 111,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 51,
+    "mass_kg": 888,
+    "w_per_kg": 57,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "UZM 1700",
@@ -1293,7 +2294,14 @@
     "category": "STREET",
     "score": 4.42,
     "votes": 159,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 59,
+    "mass_kg": 990,
+    "w_per_kg": 60,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LFSRM LS GTI",
@@ -1302,7 +2310,14 @@
     "category": "STREET",
     "score": 4.4,
     "votes": 64,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 128,
+    "mass_kg": 1071,
+    "w_per_kg": 119,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CX WAGON",
@@ -1311,7 +2326,14 @@
     "category": "STREET",
     "score": 4.3,
     "votes": 168,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 71,
+    "mass_kg": 970,
+    "w_per_kg": 73,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "UF BEAN",
@@ -1320,7 +2342,14 @@
     "category": "STREET",
     "score": 4.28,
     "votes": 121,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 41,
+    "mass_kg": 562,
+    "w_per_kg": 73,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LEMON ARA COUPE",
@@ -1329,7 +2358,14 @@
     "category": "STREET",
     "score": 4.24,
     "votes": 41,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 120,
+    "mass_kg": 1191,
+    "w_per_kg": 100,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "UF DIESEL TRUCK",
@@ -1338,7 +2374,14 @@
     "category": "OTHER",
     "score": 4.24,
     "votes": 124,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 57,
+    "mass_kg": 612,
+    "w_per_kg": 94,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "HADIMRSKA SPORT",
@@ -1347,7 +2390,14 @@
     "category": "STREET",
     "score": 4.2,
     "votes": 45,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 15,
+    "mass_kg": 767,
+    "w_per_kg": 19,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SCHANCKE T16",
@@ -1356,7 +2406,14 @@
     "category": "STREET",
     "score": 3.86,
     "votes": 89,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 328,
+    "mass_kg": 1200,
+    "w_per_kg": 273,
+    "drive": "AWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "UF 1100T",
@@ -1365,7 +2422,14 @@
     "category": "STREET",
     "score": 3.6,
     "votes": 112,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 123,
+    "mass_kg": 567,
+    "w_per_kg": 216,
+    "drive": "FWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "XF GIMNY 4X4",
@@ -1374,7 +2438,14 @@
     "category": "BUGGY",
     "score": 4.82,
     "votes": 43,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 69,
+    "mass_kg": 933,
+    "w_per_kg": 74,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "FRAUD PRE RUNNER",
@@ -1383,16 +2454,30 @@
     "category": "BUGGY",
     "score": 4.72,
     "votes": 58,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 524,
+    "mass_kg": 1595,
+    "w_per_kg": 329,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": true
   },
   {
     "name": "RC MINIS",
     "id": "56F1FE",
     "lfs_class": "Buggy",
-    "category": "BUGGY",
+    "category": "OTHER",
     "score": 4.62,
     "votes": 144,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 6,
+    "mass_kg": 27,
+    "w_per_kg": 218,
+    "drive": "AWD",
+    "transmission": "Electric motor",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA V6",
@@ -1401,7 +2486,14 @@
     "category": "MOD_FORMULA",
     "score": 5,
     "votes": 44,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 373,
+    "mass_kg": 655,
+    "w_per_kg": 569,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "F3000 V8",
@@ -1410,7 +2502,14 @@
     "category": "MOD_FORMULA",
     "score": 4.88,
     "votes": 59,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 340,
+    "mass_kg": 512,
+    "w_per_kg": 663,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA SKIPPY",
@@ -1419,7 +2518,14 @@
     "category": "MOD_FORMULA",
     "score": 4.86,
     "votes": 74,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 113,
+    "mass_kg": 573,
+    "w_per_kg": 197,
+    "drive": "RWD",
+    "transmission": "Sequential",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "SUPER GP24",
@@ -1428,7 +2534,14 @@
     "category": "MOD_FORMULA",
     "score": 4.78,
     "votes": 44,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 405,
+    "mass_kg": 599,
+    "w_per_kg": 676,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA CLASSIC 91",
@@ -1437,7 +2550,14 @@
     "category": "MOD_FORMULA",
     "score": 4.78,
     "votes": 43,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 507,
+    "mass_kg": 504,
+    "w_per_kg": 1007,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA RC11",
@@ -1446,7 +2566,14 @@
     "category": "MOD_FORMULA",
     "score": 4.74,
     "votes": 153,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 733,
+    "mass_kg": 676,
+    "w_per_kg": 1085,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA XR-E",
@@ -1455,7 +2582,14 @@
     "category": "MOD_FORMULA",
     "score": 4.6,
     "votes": 146,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 200,
+    "mass_kg": 653,
+    "w_per_kg": 307,
+    "drive": "RWD",
+    "transmission": "Electric motor",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA AMERICAS 2019",
@@ -1464,7 +2598,14 @@
     "category": "MOD_FORMULA",
     "score": 4.58,
     "votes": 48,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 544,
+    "mass_kg": 746,
+    "w_per_kg": 729,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA 60",
@@ -1473,7 +2614,14 @@
     "category": "MOD_FORMULA",
     "score": 4.54,
     "votes": 99,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 50,
+    "mass_kg": 406,
+    "w_per_kg": 122,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "TYLER 018 1990",
@@ -1482,7 +2630,14 @@
     "category": "MOD_FORMULA",
     "score": 4.46,
     "votes": 69,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 462,
+    "mass_kg": 515,
+    "w_per_kg": 896,
+    "drive": "RWD",
+    "transmission": "Sequential",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "E-CHALLENGER",
@@ -1491,7 +2646,14 @@
     "category": "MOD_FORMULA",
     "score": 4.44,
     "votes": 170,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 250,
+    "mass_kg": 833,
+    "w_per_kg": 300,
+    "drive": "RWD",
+    "transmission": "Electric motor",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA GROUNDEFFECT",
@@ -1500,7 +2662,14 @@
     "category": "MOD_FORMULA",
     "score": 4.38,
     "votes": 186,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 754,
+    "mass_kg": 728,
+    "w_per_kg": 1036,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "E-CHALLENGER EVO",
@@ -1509,7 +2678,14 @@
     "category": "MOD_FORMULA",
     "score": 4.24,
     "votes": 49,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 350,
+    "mass_kg": 775,
+    "w_per_kg": 452,
+    "drive": "RWD",
+    "transmission": "Electric motor",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "BVR N1 PROCAR",
@@ -1518,7 +2694,14 @@
     "category": "MOD_GTR",
     "score": 4.92,
     "votes": 83,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 350,
+    "mass_kg": 1020,
+    "w_per_kg": 343,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PORCHETE 781 BAXTER GTS",
@@ -1527,7 +2710,14 @@
     "category": "GT4",
     "score": 4.86,
     "votes": 57,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 294,
+    "mass_kg": 1456,
+    "w_per_kg": 202,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SPOTTEDKITTEN COUPE",
@@ -1536,7 +2726,14 @@
     "category": "MOD_GTR",
     "score": 4.86,
     "votes": 41,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 193,
+    "mass_kg": 1267,
+    "w_per_kg": 153,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FEND MUSTING TURBO GR5",
@@ -1545,7 +2742,14 @@
     "category": "MOD_GTR",
     "score": 4.86,
     "votes": 61,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 432,
+    "mass_kg": 900,
+    "w_per_kg": 480,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "POSCHER CAYNAM 718 GT4",
@@ -1554,7 +2758,14 @@
     "category": "GT4",
     "score": 4.86,
     "votes": 67,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 373,
+    "mass_kg": 1330,
+    "w_per_kg": 280,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FUND MUTSAND GT3",
@@ -1563,7 +2774,14 @@
     "category": "GT3",
     "score": 4.86,
     "votes": 107,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 421,
+    "mass_kg": 1250,
+    "w_per_kg": 337,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "RB GTR",
@@ -1572,7 +2790,14 @@
     "category": "MOD_GTR",
     "score": 4.84,
     "votes": 91,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 365,
+    "mass_kg": 1100,
+    "w_per_kg": 332,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PORCHETE 781 BAXTER S",
@@ -1581,7 +2806,14 @@
     "category": "MOD_GTR",
     "score": 4.82,
     "votes": 41,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 261,
+    "mass_kg": 1371,
+    "w_per_kg": 190,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V34 Z-TUNE",
@@ -1590,7 +2822,14 @@
     "category": "MOD_GTR",
     "score": 4.82,
     "votes": 74,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 373,
+    "mass_kg": 1552,
+    "w_per_kg": 240,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V34 R-TUNE",
@@ -1599,7 +2838,14 @@
     "category": "MOD_GTR",
     "score": 4.82,
     "votes": 62,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 335,
+    "mass_kg": 1560,
+    "w_per_kg": 215,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PROTECH 92 GT3",
@@ -1608,7 +2854,14 @@
     "category": "GT3",
     "score": 4.82,
     "votes": 139,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 422,
+    "mass_kg": 1250,
+    "w_per_kg": 337,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "VELOCE GT",
@@ -1617,7 +2870,14 @@
     "category": "MOD_GTR",
     "score": 4.82,
     "votes": 49,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 417,
+    "mass_kg": 1320,
+    "w_per_kg": 316,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PORCHETE 781 SPYDEE GTRS",
@@ -1626,7 +2886,14 @@
     "category": "GT4",
     "score": 4.8,
     "votes": 33,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 363,
+    "mass_kg": 1373,
+    "w_per_kg": 265,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GT-V34 YAMAGATA",
@@ -1635,7 +2902,14 @@
     "category": "MOD_GTR",
     "score": 4.8,
     "votes": 87,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 404,
+    "mass_kg": 1505,
+    "w_per_kg": 268,
+    "drive": "AWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "POCHETE 118 GT3",
@@ -1644,7 +2918,14 @@
     "category": "GT3",
     "score": 4.8,
     "votes": 184,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 424,
+    "mass_kg": 1239,
+    "w_per_kg": 342,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LILLIA-X GTR",
@@ -1653,7 +2934,14 @@
     "category": "MOD_GTR",
     "score": 4.8,
     "votes": 90,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 365,
+    "mass_kg": 1100,
+    "w_per_kg": 332,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "N.400S STREET DRIFT",
@@ -1662,7 +2950,14 @@
     "category": "STREET",
     "score": 4.72,
     "votes": 62,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 372,
+    "mass_kg": 1229,
+    "w_per_kg": 303,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "NCTAREN N9 GTR",
@@ -1671,7 +2966,14 @@
     "category": "MOD_GTR",
     "score": 4.68,
     "votes": 67,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 735,
+    "mass_kg": 1440,
+    "w_per_kg": 510,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ARDO G8 GT3 LSM",
@@ -1680,7 +2982,14 @@
     "category": "GT3",
     "score": 4.68,
     "votes": 52,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 416,
+    "mass_kg": 1263,
+    "w_per_kg": 330,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PORSHELL 539",
@@ -1689,7 +2998,14 @@
     "category": "MOD_GTR",
     "score": 4.66,
     "votes": 77,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 592,
+    "mass_kg": 1106,
+    "w_per_kg": 535,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "N.400S GT4",
@@ -1698,7 +3014,14 @@
     "category": "GT4",
     "score": 4.66,
     "votes": 92,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 339,
+    "mass_kg": 1412,
+    "w_per_kg": 240,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "VALUTA V8",
@@ -1707,7 +3030,14 @@
     "category": "MOD_GTR",
     "score": 4.66,
     "votes": 48,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 128,
+    "mass_kg": 1430,
+    "w_per_kg": 89,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "XR1 PROCAR",
@@ -1716,7 +3046,14 @@
     "category": "MOD_GTR",
     "score": 4.66,
     "votes": 60,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 350,
+    "mass_kg": 1029,
+    "w_per_kg": 340,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MECA EVO GT3",
@@ -1725,7 +3062,14 @@
     "category": "GT3",
     "score": 4.64,
     "votes": 73,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 423,
+    "mass_kg": 1240,
+    "w_per_kg": 341,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FERA 488 GT3",
@@ -1734,7 +3078,14 @@
     "category": "GT3",
     "score": 4.64,
     "votes": 115,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 424,
+    "mass_kg": 1258,
+    "w_per_kg": 337,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "STOCK CAR 03",
@@ -1743,7 +3094,14 @@
     "category": "MOD_GTR",
     "score": 4.64,
     "votes": 213,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 698,
+    "mass_kg": 1515,
+    "w_per_kg": 461,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MUSCLE-GTO",
@@ -1752,7 +3110,14 @@
     "category": "MOD_GTR",
     "score": 4.6,
     "votes": 36,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 493,
+    "mass_kg": 1175,
+    "w_per_kg": 420,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "LILLIA-X GT",
@@ -1761,7 +3126,14 @@
     "category": "GT4",
     "score": 4.6,
     "votes": 34,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 477,
+    "mass_kg": 1364,
+    "w_per_kg": 350,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PZG GTR",
@@ -1770,7 +3142,14 @@
     "category": "MOD_GTR",
     "score": 4.6,
     "votes": 63,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 190,
+    "mass_kg": 929,
+    "w_per_kg": 205,
+    "drive": "FWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "ERESO",
@@ -1779,7 +3158,14 @@
     "category": "MOD_GTR",
     "score": 4.58,
     "votes": 66,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 104,
+    "mass_kg": 753,
+    "w_per_kg": 138,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SLI GTR",
@@ -1788,7 +3174,14 @@
     "category": "MOD_GTR",
     "score": 4.52,
     "votes": 32,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 365,
+    "mass_kg": 1100,
+    "w_per_kg": 332,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MRG V8 GTR",
@@ -1797,7 +3190,14 @@
     "category": "MOD_GTR",
     "score": 4.52,
     "votes": 63,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 365,
+    "mass_kg": 1100,
+    "w_per_kg": 332,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "HIMALAYA 1000T10",
@@ -1806,7 +3206,14 @@
     "category": "MOD_GTR",
     "score": 4.5,
     "votes": 29,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 225,
+    "mass_kg": 1350,
+    "w_per_kg": 167,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "RS1 KENJI",
@@ -1815,7 +3222,14 @@
     "category": "MOD_GTR",
     "score": 4.4,
     "votes": 116,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 261,
+    "mass_kg": 1230,
+    "w_per_kg": 212,
+    "drive": "AWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CAVALLO 570S",
@@ -1824,7 +3238,14 @@
     "category": "MOD_GTR",
     "score": 4.2,
     "votes": 90,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 451,
+    "mass_kg": 1161,
+    "w_per_kg": 389,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FORM07",
@@ -1833,7 +3254,14 @@
     "category": "MOD_GTR",
     "score": 4.16,
     "votes": 81,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 90,
+    "mass_kg": 641,
+    "w_per_kg": 140,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "REAPER X1",
@@ -1842,7 +3270,14 @@
     "category": "BIKE",
     "score": 4.86,
     "votes": 212,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 134,
+    "mass_kg": 185,
+    "w_per_kg": 729,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "CHIMERA X1",
@@ -1851,7 +3286,14 @@
     "category": "BIKE",
     "score": 4.78,
     "votes": 229,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 160,
+    "mass_kg": 190,
+    "w_per_kg": 846,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "TURBO REAPER",
@@ -1860,7 +3302,14 @@
     "category": "BIKE",
     "score": 4.7,
     "votes": 78,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 313,
+    "mass_kg": 205,
+    "w_per_kg": 1527,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "GHOUL 250RR",
@@ -1869,7 +3318,14 @@
     "category": "BIKE",
     "score": 4.66,
     "votes": 84,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 34,
+    "mass_kg": 150,
+    "w_per_kg": 224,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "VULCAN 998",
@@ -1878,7 +3334,14 @@
     "category": "BIKE",
     "score": 4.6,
     "votes": 128,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 101,
+    "mass_kg": 195,
+    "w_per_kg": 519,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "SZK 1300R",
@@ -1887,7 +3350,14 @@
     "category": "BIKE",
     "score": 4.58,
     "votes": 90,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 129,
+    "mass_kg": 240,
+    "w_per_kg": 537,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "BAVARIA A1000R",
@@ -1896,7 +3366,14 @@
     "category": "BIKE",
     "score": 4.46,
     "votes": 73,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 146,
+    "mass_kg": 195,
+    "w_per_kg": 747,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "HYPERION",
@@ -1905,7 +3382,14 @@
     "category": "BIKE",
     "score": 4.42,
     "votes": 76,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 153,
+    "mass_kg": 202,
+    "w_per_kg": 758,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "MOSQUITO - 150CC",
@@ -1914,7 +3398,14 @@
     "category": "BIKE",
     "score": 4.22,
     "votes": 122,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 11,
+    "mass_kg": 128,
+    "w_per_kg": 83,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "F67L",
@@ -1923,7 +3414,14 @@
     "category": "MOD_F1",
     "score": 4.76,
     "votes": 53,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 305,
+    "mass_kg": 520,
+    "w_per_kg": 586,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "VRC FA 2007 - FERRENZO",
@@ -1932,7 +3430,14 @@
     "category": "MOD_F1",
     "score": 4.58,
     "votes": 79,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 566,
+    "mass_kg": 530,
+    "w_per_kg": 1069,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "FORMULA RC6",
@@ -1941,7 +3446,14 @@
     "category": "MOD_F1",
     "score": 4.52,
     "votes": 104,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 558,
+    "mass_kg": 565,
+    "w_per_kg": 987,
+    "drive": "RWD",
+    "transmission": "Paddle",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "MRT1000",
@@ -1950,7 +3462,14 @@
     "category": "MOD_FORMULA",
     "score": 4.02,
     "votes": 124,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 135,
+    "mass_kg": 264,
+    "w_per_kg": 513,
+    "drive": "RWD",
+    "transmission": "Motorbike",
+    "has_headlights": false,
+    "dirt_capable": false
   },
   {
     "name": "RADIX P6",
@@ -1959,7 +3478,14 @@
     "category": "PROTOTYPE",
     "score": 4.88,
     "votes": 107,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 166,
+    "mass_kg": 480,
+    "w_per_kg": 345,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "FERRENZI 62-12",
@@ -1968,7 +3494,14 @@
     "category": "PROTOTYPE",
     "score": 4.82,
     "votes": 37,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 542,
+    "mass_kg": 680,
+    "w_per_kg": 796,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "PROTOTYPE 2",
@@ -1977,7 +3510,14 @@
     "category": "PROTOTYPE",
     "score": 4.74,
     "votes": 211,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 450,
+    "mass_kg": 930,
+    "w_per_kg": 484,
+    "drive": "RWD",
+    "transmission": "Sequential with ignition cut",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "WESSEX R74SP",
@@ -1986,7 +3526,14 @@
     "category": "PROTOTYPE",
     "score": 4.68,
     "votes": 57,
-    "staff_pick": true
+    "staff_pick": true,
+    "power_kw": 332,
+    "mass_kg": 676,
+    "w_per_kg": 491,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   },
   {
     "name": "WESSEX R69SP",
@@ -1995,6 +3542,13 @@
     "category": "PROTOTYPE",
     "score": 4.34,
     "votes": 91,
-    "staff_pick": false
+    "staff_pick": false,
+    "power_kw": 279,
+    "mass_kg": 644,
+    "w_per_kg": 432,
+    "drive": "RWD",
+    "transmission": "H-pattern gearbox",
+    "has_headlights": true,
+    "dirt_capable": false
   }
 ]
