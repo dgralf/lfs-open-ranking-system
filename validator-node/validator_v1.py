@@ -384,7 +384,15 @@ def compute_elo(
                     "wins": 0,
                     "races": 0,
                     "last_race_utc": ts,
+                    "country": None,
+                    "team": None,
                 }
+            c_raw = res.get("country")
+            if isinstance(c_raw, str) and len(c_raw.strip()) == 2 and c_raw.strip().isalpha():
+                drivers[uname]["country"] = c_raw.strip().upper()
+            t_raw = res.get("team")
+            if isinstance(t_raw, str) and t_raw.strip():
+                drivers[uname]["team"] = t_raw.strip()
             drivers[uname]["races"] += 1
             if int(res.get("position", 999)) == 1 and len(results) >= 2:
                 drivers[uname]["wins"] += 1
@@ -441,10 +449,54 @@ def compute_elo(
                 class_elos[(uname, cls)] = class_elos.get((uname, cls), 1500) + round(class_deltas[uname])
 
     ranked = sorted(drivers.values(), key=lambda x: (-x["elo"], -x["wins"], x["uname"].lower()))
+
+    # Deterministic Team & Nation standings
+    team_agg: Dict[str, Dict[str, Any]] = {}
+    nation_agg: Dict[str, Dict[str, Any]] = {}
+    for d in ranked:
+        if d["team"]:
+            t = team_agg.setdefault(d["team"], {"name": d["team"], "total_elo": 0, "total_wins": 0, "total_races": 0, "drivers": 0})
+            t["total_elo"] += d["elo"]
+            t["total_wins"] += d["wins"]
+            t["total_races"] += d["races"]
+            t["drivers"] += 1
+        if d["country"]:
+            n = nation_agg.setdefault(d["country"], {"country": d["country"], "total_elo": 0, "total_wins": 0, "total_races": 0, "drivers": 0})
+            n["total_elo"] += d["elo"]
+            n["total_wins"] += d["wins"]
+            n["total_races"] += d["races"]
+            n["drivers"] += 1
+
+    teams = [
+        {
+            "name": t["name"],
+            "avg_elo": round(t["total_elo"] / t["drivers"], 1),
+            "total_wins": t["total_wins"],
+            "total_races": t["total_races"],
+            "drivers": t["drivers"],
+        }
+        for t in team_agg.values()
+    ]
+    teams.sort(key=lambda x: (-x["avg_elo"], -x["total_wins"], -x["drivers"], x["name"].lower()))
+
+    nations = [
+        {
+            "country": n["country"],
+            "avg_elo": round(n["total_elo"] / n["drivers"], 1),
+            "total_wins": n["total_wins"],
+            "total_races": n["total_races"],
+            "drivers": n["drivers"],
+        }
+        for n in nation_agg.values()
+    ]
+    nations.sort(key=lambda x: (-x["avg_elo"], -x["total_wins"], -x["drivers"], x["country"]))
+
     return {
         "engine": RATING_ENGINE,
         "scope": server_filter or "global",
         "drivers": ranked,
+        "teams": teams,
+        "nations": nations,
         "class_elos": {f"{u}:{c}": val for (u, c), val in sorted(class_elos.items())},
     }
 
@@ -501,6 +553,8 @@ def pull_zinc_races(
                         "best_lap_ms": int(r.get("best_lap_ms") or 0),
                         "laps": int(r.get("laps") or 0),
                         "dnf": bool(r.get("dnf", False)),
+                        "country": r.get("country"),
+                        "team": r.get("team") or r.get("team_name"),
                     }
                 )
             if len(norm_results) < 2:
@@ -543,8 +597,8 @@ def run_self_test() -> None:
                 "event_type": "standard",
                 "race_weight": 1.0,
                 "results": [
-                    {"uname": "alice", "car": "XFG", "class": "TBO", "start_pos": 2, "position": 1, "total_time_ms": 300000, "best_lap_ms": 75000, "laps": 4, "dnf": False},
-                    {"uname": "bob", "car": "XRG", "class": "TBO", "start_pos": 1, "position": 2, "total_time_ms": 302000, "best_lap_ms": 75500, "laps": 4, "dnf": False},
+                    {"uname": "alice", "car": "XFG", "class": "TBO", "start_pos": 2, "position": 1, "total_time_ms": 300000, "best_lap_ms": 75000, "laps": 4, "dnf": False, "country": "ES", "team": "Alpha"},
+                    {"uname": "bob", "car": "XRG", "class": "TBO", "start_pos": 1, "position": 2, "total_time_ms": 302000, "best_lap_ms": 75500, "laps": 4, "dnf": False, "country": "GB", "team": "Beta"},
                 ],
             },
             priv_a,
@@ -559,8 +613,8 @@ def run_self_test() -> None:
                 "event_type": "league",
                 "race_weight": 1.5,
                 "results": [
-                    {"uname": "bob", "car": "FXO", "class": "TBO", "start_pos": 1, "position": 1, "total_time_ms": 600000, "best_lap_ms": 90000, "laps": 6, "dnf": False},
-                    {"uname": "carol", "car": "RB4", "class": "TBO", "start_pos": 2, "position": 2, "total_time_ms": 605000, "best_lap_ms": 91000, "laps": 6, "dnf": False},
+                    {"uname": "bob", "car": "FXO", "class": "TBO", "start_pos": 1, "position": 1, "total_time_ms": 600000, "best_lap_ms": 90000, "laps": 6, "dnf": False, "country": "GB", "team": "Beta"},
+                    {"uname": "carol", "car": "RB4", "class": "TBO", "start_pos": 2, "position": 2, "total_time_ms": 605000, "best_lap_ms": 91000, "laps": 6, "dnf": False, "country": "ES", "team": "Alpha"},
                 ],
             },
             priv_b,
@@ -595,8 +649,10 @@ def run_self_test() -> None:
         assert g_map["alice"] == 1516 and g_map["bob"] == 1509 and g_map["carol"] == 1475
         assert a_map == {"alice": 1516, "bob": 1484}
         assert b_map == {"bob": 1524, "carol": 1476}
+        assert global_res["teams"][0]["name"] == "Beta" and global_res["teams"][0]["avg_elo"] == 1509.0
+        assert global_res["nations"][0]["country"] == "GB" and global_res["nations"][0]["avg_elo"] == 1509.0
         conn.close()
-        print("SELF-TEST PASSED:", {"global": g_map, "server_a": a_map, "server_b": b_map})
+        print("SELF-TEST PASSED:", {"global": g_map, "server_a": a_map, "server_b": b_map, "teams": global_res["teams"], "nations": global_res["nations"]})
 
 
 def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) -> None:
@@ -676,6 +732,14 @@ def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) ->
         srv = request.match_info["server"]
         return web.json_response(compute_elo(load_events(conn), server_filter=srv))
 
+    async def handle_team_ratings(_request):
+        res = compute_elo(load_events(conn), trust_map=load_trust_map(conn))
+        return web.json_response({"engine": RATING_ENGINE, "teams": res["teams"]})
+
+    async def handle_nation_ratings(_request):
+        res = compute_elo(load_events(conn), trust_map=load_trust_map(conn))
+        return web.json_response({"engine": RATING_ENGINE, "nations": res["nations"]})
+
     async def sync_loop(_app):
         while True:
             for p in peers:
@@ -699,6 +763,8 @@ def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) ->
     app.router.add_get("/api/v1/federation/attestations", handle_attestations)
     app.router.add_get("/api/v1/ratings/global", handle_global_ratings)
     app.router.add_get("/api/v1/ratings/server/{server}", handle_server_ratings)
+    app.router.add_get("/api/v1/ratings/teams", handle_team_ratings)
+    app.router.add_get("/api/v1/ratings/nations", handle_nation_ratings)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
 
@@ -742,6 +808,8 @@ def main():
 
         print(f"Total events in local ledger: {len(events)}")
         print("Global Top 5 (ors-elo/1.0):", json.dumps(global_elo["drivers"][:5], indent=2))
+        print("Teams Top 5:", json.dumps(global_elo["teams"][:5], indent=2))
+        print("Nations Top 5:", json.dumps(global_elo["nations"][:5], indent=2))
         print("Per-Server Top 5:", json.dumps(per_server, indent=2))
         conn.close()
         return

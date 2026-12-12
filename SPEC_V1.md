@@ -44,7 +44,9 @@ LFS Open Ranking System separates **neutral race history** from **rating formula
       "total_time_ms": 412340,
       "best_lap_ms": 81205,
       "laps": 5,
-      "dnf": false
+      "dnf": false,
+      "country": "ES",
+      "team": "Team Name"
     }
   ],
   "signature": "<128-hex detached Ed25519 signature>"
@@ -60,6 +62,7 @@ LFS Open Ranking System separates **neutral race history** from **rating formula
   - `"standard"` (`1.0`): Normal ranked races (default).
   - `"league"` (`1.5`): Scheduled championship/endurance events.
 - **DNF convention:** `dnf: true` or `total_time_ms: 0` represents a Did Not Finish.
+- **Optional driver metadata:** `country` (2-letter ISO-3166-1 alpha-2 code, e.g. `"ES"`) and `team` (team name/tag) are completely optional (`null` or omitted if a server does not track them). When present, validators automatically aggregate **Global Team** and **Global Nation** standings from the same `RaceEvent v1` feed.
 
 ---
 
@@ -118,6 +121,10 @@ Any compliant validator calculates identical ratings by executing these exact st
      - Accumulate $\Delta_i \mathrel{+}= K_{\text{eff}} (S_i - E_i)$ and $\Delta_j \mathrel{+}= K_{\text{eff}} (S_j - E_j)$.
    - Apply per race using Python's IEEE-754 round-half-to-even `round(delta)` (or integer rounding of `R_i + delta_i` at the end of each race).
 5. **No Punitive Inactivity Decay:** Inactive drivers never lose ELO points; portals store `last_race_utc` so leaderboards can optionally filter by recent activity (e.g. active within 30/90 days).
+
+### Team & Nation Standings
+- Each driver's latest non-empty `country` (uppercase ISO-2) and `team` seen in `RaceEvent v1` entries determine their affiliation.
+- **Global Team** and **Global Nation** tables group active drivers (with >= 1 race) and rank groups deterministically by `(avg_elo DESC, total_wins DESC, drivers DESC, name ASC)`.
 
 ---
 

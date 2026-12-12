@@ -265,7 +265,9 @@
           "total_time_ms": { "type": "integer" },
           "best_lap_ms": { "type": "integer" },
           "laps": { "type": "integer" },
-          "dnf": { "type": "boolean" }
+          "dnf": { "type": "boolean" },
+          "country": { "type": ["string", "null"], "example": "ES", "description": "Optional ISO-3166-1 alpha-2 country code." },
+          "team": { "type": ["string", "null"], "description": "Optional team name/tag." }
         }
       },
       "RaceEventV1": {
