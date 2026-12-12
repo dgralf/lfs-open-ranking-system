@@ -490,6 +490,8 @@ TRANSLATIONS = {
         'desc_team': "^7Gestion de equipos",
         'desc_nations': "^7Ranking de paises",
         'desc_calendar': "^7Ver proximas carreras programadas",
+        'desc_signup': "^7Inscribirse a una carrera (!signup [ID])",
+        'desc_unreg': "^7Cancelar inscripcion (!unreg [ID])",
         'desc_resetui': "^7Resetear interfaz",
         'desc_mods': "^7Ver Mods activos",
         'desc_random': "^7Randomizar Grid (Admin)",
@@ -528,7 +530,16 @@ TRANSLATIONS = {
         'calendar_web_hint': "^7Pulsa una fila para detalles | Web: ^2lfsrank.com/calendar.php",
         'calendar_detail': "^3[Evento] ^7{title} | ^6{start_utc} UTC ^7({when})",
         'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
+        'calendar_detail_signup': "^7Inscribirse: ^2!signup {id} ^7| Web: ^2lfsrank.com/calendar.php?event={id}",
         'calendar_error': "^1No se pudo cargar el calendario.",
+        'signup_ok': "^2[Calendario] ^7Inscrito en ^3#{id} {title}^7 (ELO {elo}, {regs} insc.)",
+        'unreg_ok': "^3[Calendario] ^7Inscripcion cancelada en ^7#{id} {title}",
+        'signup_err_min_elo': "^1[Calendario] ^7ELO insuficiente ({elo} < {min_elo}).",
+        'signup_err_max_elo': "^1[Calendario] ^7Tu ELO ({elo}) supera el maximo ({max_elo}).",
+        'signup_err_full': "^1[Calendario] ^7Plazas completas para este evento.",
+        'signup_err_banned': "^1[Calendario] ^7No puedes inscribirte en este campeonato.",
+        'signup_err_not_found': "^1[Calendario] ^7Evento no encontrado. Usa !calendar para ver los IDs.",
+        'signup_err_generic': "^1[Calendario] ^7No se pudo completar la inscripcion.",
         'team_usage_join': "Uso: !team join <ID>",
         'invalid_id': "ID invalido",
         'db_error': "Error de BD",
@@ -856,6 +867,8 @@ TRANSLATIONS = {
         'desc_team': "^7Team Management",
         'desc_nations': "^7Nations Ranking",
         'desc_calendar': "^7View upcoming scheduled races",
+        'desc_signup': "^7Sign up for a race (!signup [ID])",
+        'desc_unreg': "^7Withdraw registration (!unreg [ID])",
         'desc_resetui': "^7Reset UI",
         'err_track_car': "You must be on track with a car.",
         'err_no_data': "No data found.",
@@ -905,7 +918,16 @@ TRANSLATIONS = {
         'calendar_web_hint': "^7Click a row for details | Web: ^2lfsrank.com/calendar.php",
         'calendar_detail': "^3[Event] ^7{title} | ^6{start_utc} UTC ^7({when})",
         'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
+        'calendar_detail_signup': "^7Sign up: ^2!signup {id} ^7| Web: ^2lfsrank.com/calendar.php?event={id}",
         'calendar_error': "^1Could not load calendar.",
+        'signup_ok': "^2[Calendar] ^7Registered for ^3#{id} {title}^7 (ELO {elo}, {regs} reg.)",
+        'unreg_ok': "^3[Calendar] ^7Withdrawn from ^7#{id} {title}",
+        'signup_err_min_elo': "^1[Calendar] ^7Insufficient ELO ({elo} < {min_elo}).",
+        'signup_err_max_elo': "^1[Calendar] ^7Your ELO ({elo}) exceeds max ({max_elo}).",
+        'signup_err_full': "^1[Calendar] ^7Event is full.",
+        'signup_err_banned': "^1[Calendar] ^7You cannot register for this championship.",
+        'signup_err_not_found': "^1[Calendar] ^7Event not found. Use !calendar to view event IDs.",
+        'signup_err_generic': "^1[Calendar] ^7Could not complete registration.",
         'team_usage_join': "Usage: !team join <ID>",
         'invalid_id': "Invalid ID",
         'db_error': "DB Error",
@@ -2329,7 +2351,8 @@ def _enforce_event_eligibility_async(ucid: int, uname: str, event: Dict):
             resp = send_to_api('check_event_eligibility', {'scheduled_race_id': event['id'], 'uname': uname})
             if resp and isinstance(resp, dict) and resp.get('status') == 'success':
                 res = resp
-                STATE.event_elig_cache[cache_key] = res
+                if res.get('allowed', False):
+                    STATE.event_elig_cache[cache_key] = res
         if not res or res.get('allowed', True):
             return
 
@@ -3574,6 +3597,8 @@ def cmd_help(ucid: int, page: int = 1):
         ["!teams", 'desc_teams', 'teams'],
         ["!nations", 'desc_nations', 'teams'],
         ["!calendar", 'desc_calendar', None],
+        ["!signup", 'desc_signup', None],
+        ["!unreg", 'desc_unreg', None],
         ["!vote", 'desc_vote', 'voting'],
         ["!register", 'desc_reg', 'register'],
         ["!lang", 'desc_lang', 'help'],
@@ -4120,11 +4145,68 @@ def show_calendar_event_detail(ucid: int, ev: Dict[str, Any]):
     if qual > 0:
         meta_parts.append(f"Q{qual}m")
     meta_parts.append(_format_calendar_access(ev, ucid))
+    reg_cnt = int(ev.get('reg_count') or 0)
+    max_slots = int(ev.get('max_slots') or 0)
+    if max_slots > 0:
+        meta_parts.append(f"{reg_cnt}/{max_slots}")
+    elif reg_cnt > 0:
+        meta_parts.append(f"{reg_cnt} {get_msg('calendar_reg_short', ucid)}")
     if ev.get('has_password'):
         meta_parts.append("Pass")
 
     send_message(get_msg('calendar_detail', ucid, title=full_title, start_utc=start_utc, when=when), ucid)
     send_message(get_msg('calendar_detail_meta', ucid, combo=combo, meta=" | ".join(meta_parts)), ucid)
+    if ev.get('id'):
+        send_message(get_msg('calendar_detail_signup', ucid, id=ev['id']), ucid)
+
+def cmd_signup(ucid: int, uname: str, args: List[str], unregister: bool = False):
+    if not uname:
+        return
+    event_id = 0
+    if args:
+        raw_id = str(args[0]).strip().lstrip('#')
+        if raw_id.isdigit():
+            event_id = int(raw_id)
+        else:
+            send_message(get_msg('signup_err_not_found', ucid), ucid)
+            return
+
+    action = 'unregister_scheduled_event' if unregister else 'register_scheduled_event'
+    res = send_to_api(action, {'scheduled_race_id': event_id, 'uname': uname})
+    if not res or not isinstance(res, dict):
+        send_message(get_msg('signup_err_generic', ucid), ucid)
+        return
+
+    if res.get('status') == 'success':
+        res_ev_id = int(res.get('event_id') or event_id or 0)
+        STATE.event_elig_cache.pop(f"{res_ev_id}:{uname.lower()}", None)
+        title = str(res.get('title') or f"Event #{res_ev_id}")
+        if unregister:
+            send_message(get_msg('unreg_ok', ucid, id=res_ev_id, title=title), ucid)
+        else:
+            send_message(get_msg(
+                'signup_ok',
+                ucid,
+                id=res_ev_id,
+                title=title,
+                elo=int(res.get('elo') or 1500),
+                regs=int(res.get('reg_count') or 1),
+            ), ucid)
+        return
+
+    reason = str(res.get('reason') or '')
+    if reason == 'min_elo':
+        send_message(get_msg('signup_err_min_elo', ucid, elo=int(res.get('elo') or 0), min_elo=int(res.get('min_elo') or 0)), ucid)
+    elif reason == 'max_elo':
+        send_message(get_msg('signup_err_max_elo', ucid, elo=int(res.get('elo') or 0), max_elo=int(res.get('max_elo') or 0)), ucid)
+    elif reason == 'full':
+        send_message(get_msg('signup_err_full', ucid), ucid)
+    elif reason == 'banned':
+        send_message(get_msg('signup_err_banned', ucid), ucid)
+    elif reason == 'not_found':
+        send_message(get_msg('signup_err_not_found', ucid), ucid)
+    else:
+        send_message(get_msg('signup_err_generic', ucid), ucid)
 
 def show_calendar(ucid: int, page: int = 1):
     res = send_to_api('get_scheduled_events', {'page': page, 'limit': 6})
@@ -4668,6 +4750,10 @@ def on_message(packet: bytes):
         show_nations(ucid)
     elif cmd in ('!calendar', '!cal', '!events'):
         show_calendar(ucid)
+    elif cmd in ('!signup', '!join', '!inscribir'):
+        cmd_signup(ucid, uname, args, unregister=False)
+    elif cmd in ('!unreg', '!leave', '!baja'):
+        cmd_signup(ucid, uname, args, unregister=True)
     elif cmd == '!mods':
         cmd_list_mods(ucid)
     elif cmd == '!allcars':
