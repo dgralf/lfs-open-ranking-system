@@ -107,10 +107,19 @@ def verify_signed_attestation_bundle(bundle: Optional[Dict[str, Any]]) -> Option
     pub_hex = bundle.get("issuer_pubkey")
     sig_hex = bundle.get("signature")
     payload = bundle.get("payload")
+    payload_json_str = bundle.get("payload_json")
     expected_sha = bundle.get("payload_sha256")
     if not is_hex_len(pub_hex, 64) or not is_hex_len(sig_hex, 128) or not isinstance(payload, dict):
         return False
-    raw = canonical_json(payload)
+    if isinstance(payload_json_str, str) and payload_json_str != "":
+        try:
+            if json.loads(payload_json_str) != payload:
+                return False
+        except Exception:
+            return False
+        raw = payload_json_str.encode("utf-8")
+    else:
+        raw = canonical_json(payload)
     if expected_sha and hashlib.sha256(raw).hexdigest() != str(expected_sha).lower():
         return False
     try:
