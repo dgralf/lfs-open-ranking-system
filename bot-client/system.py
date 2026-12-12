@@ -120,6 +120,9 @@ class GlobalState:
         self.scheduled_event_block_restart: bool = False
         self.pending_due_event: Optional[Dict] = None
         self.pending_due_notified: set = set()
+        self.banner_dismissed: set = set()
+        self.cached_next_calendar_event: Optional[Dict] = None
+        self.last_calendar_cache_ts: float = 0.0
 
         # --- Mods Data ---
         self.mods: List[Dict] = []
@@ -460,6 +463,10 @@ TRANSLATIONS = {
     'es': {
         'welcome_base': "^7Bienvenido ^3{uname}^7! Usa ^2!help^7 para ver comandos.",
         'welcome_reg': "^7?Nuevo? Escribe ^2!register^7 para guardar tu progreso.",
+        'welcome_status_line': "^3[Servidor] ^7Modo: ^2{mode} ^7| ^6{cfg}",
+        'welcome_next_event': "^3[Proximo] ^7{title} ^7({combo}) en ^2{when} ^7| ^2!calendar ^7/ ^2!signup {id}",
+        'banner_next_short': "Prox: {title} ({when})",
+        'banner_no_event': "!calendar para eventos",
         'help_title': "^1Comandos Disponibles",
         'top_title': "^1Top 10 Tiempos ({track} - {car})",
         'teams_title': "^1Top Equipos",
@@ -837,6 +844,10 @@ TRANSLATIONS = {
     'en': {
         'welcome_base': "^7Welcome ^3{uname}^7! Use ^2!help^7 for commands.",
         'welcome_reg': "^7New? Type ^2!register^7 to save your progress.",
+        'welcome_status_line': "^3[Server] ^7Mode: ^2{mode} ^7| ^6{cfg}",
+        'welcome_next_event': "^3[Next] ^7{title} ^7({combo}) in ^2{when} ^7| ^2!calendar ^7/ ^2!signup {id}",
+        'banner_next_short': "Next: {title} ({when})",
+        'banner_no_event': "!calendar for events",
         'help_title': "^1Available Commands",
         'top_title': "^1Top 10 Times ({track} - {car})",
         'teams_title': "^1Top Teams",
@@ -2846,6 +2857,15 @@ def display_voting_table(ucid: int):
 def on_button_click(packet: bytes):
     if len(packet) < 8: return
     _, _, req_i, ucid, click_id, _, _, _ = struct.unpack('<BBBBBBBB', packet)
+
+    # Spectator Status Banner (ClickIDs 10 & 11)
+    if click_id == 10:
+        show_calendar(ucid)
+        return
+    if click_id == 11:
+        STATE.banner_dismissed.add(ucid)
+        hide_spectator_banner(ucid)
+        return
     
     # Close Button - ID 52 (New) OR ID 199 (Legacy/Ghost)
     if click_id == 52 or click_id == 199:
@@ -4252,6 +4272,105 @@ def show_calendar(ucid: int, page: int = 1):
         PAGE_STATE[ucid]['events'] = events
     send_message(get_msg('calendar_web_hint', ucid), ucid)
 
+def _cfg_bool(key: str, default: bool = True) -> bool:
+    val = STATE.config.get(key, default)
+    if isinstance(val, str):
+        return val.strip().lower() not in ('0', 'false', 'off', 'no', '')
+    return bool(val)
+
+def _get_next_calendar_event(force_refresh: bool = False) -> Optional[Dict]:
+    with STATE.lock:
+        up = getattr(STATE, 'upcoming_scheduled_event', None)
+        if up and isinstance(up, dict) and up.get('id'):
+            return dict(up)
+        cached = getattr(STATE, 'cached_next_calendar_event', None)
+        last_ts = float(getattr(STATE, 'last_calendar_cache_ts', 0.0) or 0.0)
+
+    now = time.time()
+    if force_refresh or (now - last_ts > 120):
+        res = send_to_api('get_scheduled_events', {'page': 1, 'limit': 1})
+        with STATE.lock:
+            STATE.last_calendar_cache_ts = now
+            if res and isinstance(res, dict) and res.get('status') == 'success':
+                evs = res.get('events') or []
+                STATE.cached_next_calendar_event = evs[0] if evs else None
+            cached = getattr(STATE, 'cached_next_calendar_event', None)
+
+    if cached and isinstance(cached, dict):
+        ev_copy = dict(cached)
+        if ev_copy.get('start_ts'):
+            ev_copy['seconds_until'] = int(ev_copy['start_ts']) - int(time.time())
+        return ev_copy
+    return None
+
+def _build_server_status_parts() -> tuple:
+    with STATE.lock:
+        act = getattr(STATE, 'active_scheduled_event', None)
+        if act and isinstance(act, dict):
+            ev_t = str(act.get('title') or f"#{act.get('id', '?')}")[:22]
+            mode_str = f"EVENT: {ev_t}"
+        else:
+            mode_str = "Random"
+
+        allow_mods = _cfg_bool('allow_mods', True)
+        try:
+            max_mc = max(1, min(4, int(STATE.config.get('max_multi_class', 1) or 1)))
+        except Exception:
+            max_mc = 1
+        mc_smart = _cfg_bool('multi_class_smart', True)
+
+    tags = ["Mods ON" if allow_mods else "Vanilla"]
+    if max_mc > 1:
+        tags.append(f"Multi x{max_mc} {'Smart' if mc_smart else 'Free'}")
+    tags.append("ELO")
+    return mode_str, " | ".join(tags)
+
+def send_join_status_summary(ucid: int):
+    if ucid == 0:
+        return
+    try:
+        mode_str, cfg_str = _build_server_status_parts()
+        send_message(get_msg('welcome_status_line', ucid, mode=mode_str, cfg=cfg_str), ucid)
+        nx = _get_next_calendar_event(force_refresh=False)
+        if nx and nx.get('id'):
+            when = _format_calendar_countdown(int(nx.get('seconds_until') or 0), str(nx.get('status') or 'scheduled'), ucid)
+            combo = _format_calendar_combo(nx)
+            title = str(nx.get('title') or f"Event #{nx['id']}")[:26]
+            send_message(get_msg('welcome_next_event', ucid, title=title, combo=combo, when=when, id=nx['id']), ucid)
+    except Exception as e:
+        logging.error(f"Join status summary error: {e}")
+
+def hide_spectator_banner(ucid: int):
+    if ucid == 0:
+        return
+    for click_id in (10, 11):
+        try:
+            send_packet(struct.pack('<BBBBBBBB', 2, 42, 0, 1, ucid, click_id, 0, 0))
+        except Exception:
+            pass
+
+def show_spectator_banner(ucid: int):
+    if ucid == 0 or ucid in STATE.banner_dismissed:
+        return
+    try:
+        mode_str, _ = _build_server_status_parts()
+        mods_tag = "Mods ON" if _cfg_bool('allow_mods', True) else "Vanilla"
+        srv_clean = re.sub(r'\^[0-9a-zA-Z]', '', str(getattr(STATE, 'server_name', 'lfsrank.com') or 'lfsrank.com'))[:18]
+        nx = _get_next_calendar_event(force_refresh=False)
+        if nx and nx.get('id'):
+            when = _format_calendar_countdown(int(nx.get('seconds_until') or 0), str(nx.get('status') or 'scheduled'), ucid)
+            title = str(nx.get('title') or f"#{nx['id']}")[:20]
+            next_txt = get_msg('banner_next_short', ucid, title=title, when=when)
+        else:
+            next_txt = get_msg('banner_no_event', ucid)
+
+        banner_text = f" ^3{srv_clean} ^7| ^2{mode_str} ^7| ^6{mods_tag} ^7| ^3{next_txt}"[:110]
+        req_c = [1]
+        create_button(10, ISB_DARK | ISB_LEFT | ISB_CLICK | ISB_COLOR_STRING, 35, 1, 128, 4, banner_text, ucid, req_c)
+        create_button(11, ISB_DARK | ISB_CLICK | ISB_COLOR_CANCEL, 163, 1, 5, 4, "[x]", ucid, req_c)
+    except Exception as e:
+        logging.error(f"Show spectator banner error: {e}")
+
 def cmd_pb(ucid: int, args: List[str]):
     uname = ""
     with STATE.lock:
@@ -4494,6 +4613,11 @@ def on_new_connection(packet: bytes):
                 if STATE.config.get('register', True):
                     send_message(get_msg('welcome_reg', ucid), ucid)
 
+            def _async_join_banner(u=ucid):
+                send_join_status_summary(u)
+                show_spectator_banner(u)
+            threading.Thread(target=_async_join_banner, daemon=True).start()
+
 def on_connection_leave(packet: bytes):
     # ISP_CNL - Packet Type 19
     if len(packet) < 8: return
@@ -4510,6 +4634,7 @@ def on_connection_leave(packet: bytes):
             pname = STATE.current_race['players'][ucid].get('uname', 'Unknown')
             logging.info(f"DISCONNECT (CNL): {pname} (UCID: {ucid}). Total remaining: {total}")
             del STATE.current_race['players'][ucid]
+        STATE.banner_dismissed.discard(ucid)
         
         # --- EMPTY SERVER LOGIC ---
         # If total reported by LFS is 0, or our local list is empty
@@ -4550,6 +4675,7 @@ def on_player_join(packet: bytes):
         return
 
     if ucid == 0: return
+    hide_spectator_banner(ucid)
 
     # Parse Car Name using expand_mod_id (supports Mods)
     car_code = expand_mod_id(cname_b[:3])
@@ -5134,6 +5260,9 @@ def on_player_leave_race(packet: bytes): # ISP_PLL
                 break
         if STATE.current_race.get('status') in ('qualifying', 'qualifying_overtime'):
             STATE.current_race['last_qual_activity'] = time.time()
+
+    if found_ucid is not None:
+        show_spectator_banner(found_ucid)
         
 def monitor_qual_emptiness(race_token):
     logging.info("Starting Emptiness Monitor...")
@@ -6164,6 +6293,7 @@ def json_save_loop():
             try:
                 logging.info(f'Sending API Heartbeat Name: {STATE.server_name}')
                 pre_delay = _get_pre_race_delay()
+                _get_next_calendar_event(force_refresh=False)
                 with STATE.lock:
                     cur_status = STATE.current_race.get('status', 'unknown')
                     now_ep = int(time.time())
@@ -6171,12 +6301,28 @@ def json_save_loop():
                     q_rem = max(0, q_end - now_ep) if q_end > 0 else 0
                     pr_end = int(STATE.current_race.get('pre_race_end_ts') or 0) if cur_status == 'pre_race_countdown' else 0
                     pr_rem = max(0, pr_end - now_ep) if pr_end > 0 else 0
+                    act_ev = getattr(STATE, 'active_scheduled_event', None)
                     server_info = {
                         'ip': ARGS.host,
                         'port': ARGS.insim_port,
                         'name': STATE.server_name,
                         'track': STATE.current_track,
                         'status': cur_status,
+                        'mode': 'event' if act_ev else 'random',
+                        'active_event': {
+                            'id': act_ev.get('id'),
+                            'title': act_ev.get('title'),
+                            'track': act_ev.get('track'),
+                            'car': act_ev.get('car'),
+                        } if isinstance(act_ev, dict) and act_ev.get('id') else None,
+                        'config_badges': {
+                            'allow_mods': _cfg_bool('allow_mods', True),
+                            'max_multi_class': max(1, min(4, int(STATE.config.get('max_multi_class', 1) or 1))),
+                            'multi_class_smart': _cfg_bool('multi_class_smart', True),
+                            'multi_class_fixed': _cfg_bool('multi_class_fixed', False),
+                            'auto_random': _cfg_bool('auto_random', True),
+                            'voting': _cfg_bool('voting', True),
+                        },
                         'laps': int(STATE.current_race.get('laps', 0) or 0),
                         'qual_mins': int(STATE.current_race.get('qual_mins', 0) or 0),
                         'qual_end_ts': q_end,
