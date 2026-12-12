@@ -122,8 +122,8 @@
     "/api/v1/federation/attestations": {
       "get": {
         "tags": ["Federation"],
-        "summary": "Web of Trust attestations & weights",
-        "description": "Returns public trust levels, trust scores, and effective ELO weights for validators and registered servers.",
+        "summary": "Web of Trust attestations & signed Genesis bundle",
+        "description": "Returns public trust levels, trust scores, effective ELO weights, validator endpoint URLs, domain verification status, and an Ed25519 signed_bundle for validators and registered servers.",
         "responses": {
           "200": {
             "description": "Public trust table",
@@ -133,8 +133,48 @@
                   "type": "object",
                   "properties": {
                     "spec": { "type": "string", "example": "lfs-ors/1.0" },
-                    "validators": { "type": "array", "items": { "type": "object" } },
-                    "servers": { "type": "array", "items": { "type": "object" } }
+                    "validators": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "name": { "type": "string" },
+                          "public_key": { "type": "string" },
+                          "endpoint_url": { "type": ["string", "null"] },
+                          "trust_level": { "type": "integer" },
+                          "trust_score": { "type": "integer" },
+                          "trust_weight": { "type": "number" }
+                        }
+                      }
+                    },
+                    "servers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer" },
+                          "name": { "type": "string" },
+                          "public_key": { "type": ["string", "null"] },
+                          "domain_url": { "type": ["string", "null"] },
+                          "domain_verified": { "type": "boolean" },
+                          "show_on_hub": { "type": "boolean" },
+                          "trust_level": { "type": "integer" },
+                          "trust_score": { "type": "integer" },
+                          "trust_weight": { "type": "number" }
+                        }
+                      }
+                    },
+                    "signed_bundle": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "issuer_pubkey": { "type": "string" },
+                        "issued_at_utc": { "type": "string", "format": "date-time" },
+                        "payload_sha256": { "type": "string" },
+                        "signature": { "type": "string" },
+                        "payload": { "type": "object" }
+                      }
+                    }
                   }
                 }
               }

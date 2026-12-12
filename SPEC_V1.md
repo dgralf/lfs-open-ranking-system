@@ -85,20 +85,23 @@ Every validator exposes read-only JSON endpoints under `/api/v1/federation/`:
 
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/federation/info` | Validator identity, public key, trust tier, event/server/validator counts, supported rating engines (`ors-elo/1.0`, `per-server`). |
+| `GET` | `/api/v1/federation/info` | Validator identity, Ed25519 public key, `endpoint_url`, trust tier, event/server/validator counts, supported rating engines (`ors-elo/1.0`, `per-server`). |
 | `GET` | `/api/v1/federation/events?after_id=0&limit=50` | Paginated `RaceEvent v1` feed ordered by `seq_id ASC` (`limit` 1..200, optional `server_id` filter). |
-| `GET` | `/api/v1/federation/attestations` | Public validator & server trust metadata (`trust_level`, `trust_score`, `trust_weight`, `public_key`, `vouched_by`). Never exposes private keys or API secrets. |
+| `GET` | `/api/v1/federation/attestations` | Public validator & server trust metadata (`trust_level`, `trust_score`, `trust_weight`, `public_key`, `endpoint_url`, `domain_verified`, `show_on_hub`, plus optional Ed25519 `signed_bundle`). Never exposes private keys, IPs, or API secrets. |
 
 ---
 
-## 5. Web of Trust & Progressive Trust (Server Owners Only)
+## 5. Web of Trust & Automatic Deterministic Trust Progression
 
-- **Server-Owner Gate:** Only registered LFS server owners may operate a Validator Node (linked to at least one owned server).
-- **Progressive Trust Tiers:**
-  - **Level 0 — `Probation`** (`trust_weight = 0.25`): Newly joined server/validator. Prevents instant ELO farming.
-  - **Level 1 — `Verified`** (`trust_weight = 0.75`): Verified Ed25519 identity with clean race history or a vouch from a trusted validator.
-  - **Level 2 — `Trusted`** (`trust_weight = 1.00`): Established community server/validator with sustained uptime and clean history.
-  - **Level 3 — `Official / Founding`** (`trust_weight = 1.00`): Bootstrap genesis anchor (`lfsrank.com`) and founding independent validators.
+- **Server-Owner Gate:** Only registered LFS server owners may operate a Validator Node (linked to at least one owned server). No host renaming or static IP addresses are required.
+- **Bidirectional Peer Sync (`endpoint_url`):** Registered validators may publish an optional HTTPS `endpoint_url` so the Genesis node and peer validators both pull `/api/v1/federation/events` every 60 seconds with SSRF protection and Ed25519 verification.
+- **Deterministic Trust Rules (Computed Identically by Every Validator):**
+  - **Level 0 — `Probation`** (`trust_weight = 0.25`): Instant entry upon registering a server public key. Auto-demoted back to Level 0 if race anomaly/flood ratio exceeds `25%` (`>= 4` races, races `< 60s` apart or `< 2` drivers).
+  - **Level 1 — `Verified`** (`trust_weight = 0.75`): Reached automatically when a server accumulates `>= 15` valid signed races, `>= 10` distinct drivers, and `>= 7` active UTC days (`<= 15%` anomalies), **or** verifies domain ownership via `https://<domain>/.well-known/lfs-ors.json` (`{"public_key": "<64-hex>"}`).
+  - **Level 2 — `Trusted`** (`trust_weight = 1.00`): Reached automatically at `>= 50` valid signed races, `>= 25` distinct drivers, and `>= 30` active UTC days (`<= 10%` anomalies).
+  - **Level 3 — `Official / Founding`** (`trust_weight = 1.00`): Bootstrap genesis anchor (`lfsrank.com`, publishing Ed25519 `signed_bundle` attestations) and founding independent validators.
+- **Hub Opt-Out (`show_on_hub`):** Any server may keep full federation participation while setting `show_on_hub = false` to omit its results from third-party hub portals like `lfsrank.com`.
+- **Optional PubStat Shadow Audit:** Operators may supply an LFSWorld `LFS_PUBSTAT_IDK` key to cross-check live `hosts` snapshots against recent events in shadow mode without renaming hosts or storing IPs.
 
 ---
 

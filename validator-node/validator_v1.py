@@ -12,15 +12,18 @@ Implements SPEC_V1.md:
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import logging
 import os
+import socket
 import sqlite3
 import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
@@ -92,6 +95,191 @@ def sign_event(event: Dict[str, Any], priv: Ed25519PrivateKey, pub_hex: str) -> 
     payload = {k: v for k, v in ev.items() if k != "signature"}
     ev["signature"] = priv.sign(canonical_json(payload)).hex()
     return ev
+
+
+def verify_signed_attestation_bundle(bundle: Optional[Dict[str, Any]]) -> Optional[bool]:
+    """
+    Verifies a signed_bundle returned by /api/v1/federation/attestations.
+    Returns True if valid, False if malformed/invalid, None if absent.
+    """
+    if not bundle or not isinstance(bundle, dict):
+        return None
+    pub_hex = bundle.get("issuer_pubkey")
+    sig_hex = bundle.get("signature")
+    payload = bundle.get("payload")
+    expected_sha = bundle.get("payload_sha256")
+    if not is_hex_len(pub_hex, 64) or not is_hex_len(sig_hex, 128) or not isinstance(payload, dict):
+        return False
+    raw = canonical_json(payload)
+    if expected_sha and hashlib.sha256(raw).hexdigest() != str(expected_sha).lower():
+        return False
+    try:
+        pub = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pub_hex))
+        pub.verify(bytes.fromhex(sig_hex), raw)
+        return True
+    except (InvalidSignature, ValueError):
+        return False
+
+
+def is_public_http_url(url: str) -> bool:
+    """Blocks non-HTTP(S), localhost, loopback, private, link-local, and reserved IPs (SSRF guard)."""
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    host = parsed.hostname.strip().lower()
+    if host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local") or host.endswith(".internal"):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except Exception:
+        return False
+    if not infos:
+        return False
+    for info in infos:
+        ip_str = info[4][0].split("%")[0]
+        try:
+            ip_obj = ipaddress.ip_address(ip_str)
+        except ValueError:
+            return False
+        if (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            return False
+    return True
+
+
+def verify_well_known_domain(domain_url: str, expected_pubkey_hex: str, timeout: int = 8) -> bool:
+    """Fetches {domain_url}/.well-known/lfs-ors.json (after SSRF check) and matches public_key."""
+    if not domain_url or not is_hex_len(expected_pubkey_hex, 64):
+        return False
+    base = domain_url.rstrip("/")
+    if not is_public_http_url(base):
+        return False
+    try:
+        data = http_get_json(f"{base}/.well-known/lfs-ors.json", timeout=timeout)
+    except Exception:
+        return False
+    exp = expected_pubkey_hex.lower()
+    pk = str(data.get("public_key") or "").strip().lower()
+    if pk == exp:
+        return True
+    keys = data.get("public_keys")
+    if isinstance(keys, list) and any(str(k).strip().lower() == exp for k in keys):
+        return True
+    return False
+
+
+def _parse_utc_epoch(ts: Any) -> Optional[float]:
+    if not isinstance(ts, str) or not ts.strip():
+        return None
+    s = ts.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp()
+    except ValueError:
+        return None
+
+
+def evaluate_server_trust(
+    events: List[Dict[str, Any]],
+    domain_verified_map: Optional[Dict[str, bool]] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """
+    Deterministic, automatic trust engine (identical rules on VPS and independent validators).
+    Rules per server:
+      - Valid race: >= 2 distinct racers, non-empty track, spaced >= 60s from previous race on that server.
+      - Demote to Probation (0, score 5) if anomaly_ratio > 0.25 and total_races >= 4.
+      - Trusted (2): valid_races >= 50, unique_drivers >= 25, active_days >= 30, anomaly_ratio <= 0.10.
+      - Verified (1): (valid_races >= 15, unique_drivers >= 10, active_days >= 7, anomaly_ratio <= 0.15) or domain_verified.
+      - Otherwise Probation (0).
+    """
+    dmap = {k.lower(): bool(v) for k, v in (domain_verified_map or {}).items()}
+    ordered = sorted(
+        events,
+        key=lambda e: (str(e.get("timestamp_utc", "")), str(e.get("event_id", ""))),
+    )
+
+    per_srv: Dict[str, Dict[str, Any]] = {}
+    for ev in ordered:
+        srv_pub = str(ev.get("server_pubkey") or "").strip().lower()
+        srv_name = str(ev.get("server_name") or "Unknown Server").strip()
+        key = srv_pub if is_hex_len(srv_pub, 64) else srv_name.lower()
+        st = per_srv.setdefault(
+            key,
+            {
+                "server_key": key,
+                "server_name": srv_name,
+                "server_pubkey": srv_pub or None,
+                "total_races": 0,
+                "valid_races": 0,
+                "anomalies": 0,
+                "drivers": set(),
+                "days": set(),
+                "last_valid_ts": None,
+            },
+        )
+        st["total_races"] += 1
+        track = str(ev.get("track") or "").strip()
+        results = ev.get("results") or []
+        racers = {str(r.get("uname") or "").strip().lower() for r in results if isinstance(r, dict) and str(r.get("uname") or "").strip()}
+        ts_val = _parse_utc_epoch(ev.get("timestamp_utc"))
+        day_str = str(ev.get("timestamp_utc") or "")[:10]
+
+        is_flood = st["last_valid_ts"] is not None and ts_val is not None and (ts_val - st["last_valid_ts"]) < 60.0
+        if len(racers) < 2 or not track or is_flood:
+            st["anomalies"] += 1
+        else:
+            st["valid_races"] += 1
+            st["drivers"].update(racers)
+            if len(day_str) == 10:
+                st["days"].add(day_str)
+            if ts_val is not None:
+                st["last_valid_ts"] = ts_val
+
+    out: Dict[str, Dict[str, Any]] = {}
+    for key, st in per_srv.items():
+        total_races = st["total_races"]
+        valid_races = st["valid_races"]
+        anomalies = st["anomalies"]
+        unique_drivers = len(st["drivers"])
+        active_days = len(st["days"])
+        anomaly_ratio = round(anomalies / max(1, total_races), 4)
+        dom_ok = bool(dmap.get(key) or dmap.get(st["server_name"].lower()))
+
+        if anomaly_ratio > 0.25 and total_races >= 4:
+            tl, ts = 0, 5
+        elif valid_races >= 50 and unique_drivers >= 25 and active_days >= 30 and anomaly_ratio <= 0.10:
+            tl, ts = 2, min(99, 75 + (valid_races - 50) // 10)
+        elif (valid_races >= 15 and unique_drivers >= 10 and active_days >= 7 and anomaly_ratio <= 0.15) or dom_ok:
+            tl, ts = 1, min(74, 40 + valid_races)
+        else:
+            tl, ts = 0, min(39, 10 + valid_races + unique_drivers)
+
+        out[key] = {
+            "server_name": st["server_name"],
+            "server_pubkey": st["server_pubkey"],
+            "trust_level": tl,
+            "trust_score": ts,
+            "valid_races": valid_races,
+            "unique_drivers": unique_drivers,
+            "active_days": active_days,
+            "anomalies": anomalies,
+            "anomaly_ratio": anomaly_ratio,
+            "domain_verified": dom_ok,
+        }
+    return out
 
 
 def verify_event_signature(event: Dict[str, Any]) -> Optional[bool]:
@@ -221,9 +409,12 @@ def sync_from_peer(conn: sqlite3.Connection, peer_url: str) -> Dict[str, int]:
     peer = peer_url.rstrip("/")
     cur = conn.cursor()
 
-    # 1. Sync attestations
-    att_resp = http_get_json(f"{peer}/api/v1/federation/attestations")
-    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # 1. Verify signed_bundle if provided and sync attestations
+    bundle_status = verify_signed_attestation_bundle(att_resp.get("signed_bundle"))
+    if bundle_status is False:
+        logging.warning("Invalid signed_bundle signature from %s", peer)
+    elif bundle_status is True:
+        logging.debug("Verified Genesis/Validator signed_bundle from %s", peer)
     att_count = 0
     for kind, key in (("validator", "validators"), ("server", "servers")):
         for item in att_resp.get(key, []):
@@ -651,8 +842,70 @@ def run_self_test() -> None:
         assert b_map == {"bob": 1524, "carol": 1476}
         assert global_res["teams"][0]["name"] == "Beta" and global_res["teams"][0]["avg_elo"] == 1509.0
         assert global_res["nations"][0]["country"] == "GB" and global_res["nations"][0]["avg_elo"] == 1509.0
+
+        # Extended Automated Trust & Anti-Sybil Tests
+        def make_ev(srv_name, day_idx, minute_offset, drivers_pair):
+            ts = f"2026-{(day_idx // 28) + 1:02d}-{(day_idx % 28) + 1:02d}T{minute_offset // 60:02d}:{minute_offset % 60:02d}:00Z"
+            return {
+                "event_id": f"{srv_name}-{day_idx}-{minute_offset}",
+                "timestamp_utc": ts,
+                "server_name": srv_name,
+                "track": "BL1",
+                "race_weight": 1.0,
+                "results": [
+                    {"uname": drivers_pair[0], "car": "XFG", "class": "TBO", "position": 1},
+                    {"uname": drivers_pair[1], "car": "XFG", "class": "TBO", "position": 2},
+                ],
+            }
+
+        # Test 1: Legitimate server progression (15/10/7 -> Verified 1, 50/25/30 -> Trusted 2)
+        legit_15 = [make_ev("LegitSrv", i % 7, i * 15, (f"d{i % 10}", f"d{(i + 1) % 10}")) for i in range(15)]
+        t_v = evaluate_server_trust(legit_15)["legitsrv"]
+        assert t_v["trust_level"] == 1 and t_v["valid_races"] == 15 and t_v["unique_drivers"] == 10 and t_v["active_days"] == 7
+
+        legit_50 = [make_ev("LegitSrv", i, (i % 5) * 15, (f"u{i % 25}", f"u{(i + 1) % 25}")) for i in range(50)]
+        t_t = evaluate_server_trust(legit_50)["legitsrv"]
+        assert t_t["trust_level"] == 2 and t_t["valid_races"] == 50 and t_t["unique_drivers"] == 25 and t_t["active_days"] == 50
+
+        # Test 2: Sybil / 2-friend farming server (50 races across 35 days with only 2 unique drivers -> stays Probation 0)
+        sybil_evs = [make_ev("SybilSrv", i, 10, ("friend1", "friend2")) for i in range(50)]
+        assert evaluate_server_trust(sybil_evs)["sybilsrv"]["trust_level"] == 0
+
+        # Test 3: Flooded server (10 races 10s apart -> auto-demoted to Probation 0)
+        flood_evs = [
+            {
+                "event_id": f"flood-{i}",
+                "timestamp_utc": f"2026-05-01T12:00:{i * 10:02d}Z" if i < 6 else f"2026-05-01T12:01:{(i - 6) * 10:02d}Z",
+                "server_name": "FloodSrv",
+                "track": "AS5",
+                "race_weight": 1.0,
+                "results": [{"uname": f"f{i}", "position": 1}, {"uname": f"f{i+20}", "position": 2}],
+            }
+            for i in range(10)
+        ]
+        t_f = evaluate_server_trust(flood_evs)["floodsrv"]
+        assert t_f["trust_level"] == 0 and t_f["anomalies"] == 8
+
+        # Test 4: Determinism check (shuffled order gives identical trust and ELO)
+        reversed_50 = list(reversed(legit_50))
+        assert evaluate_server_trust(legit_50) == evaluate_server_trust(reversed_50)
+        assert compute_elo(legit_50)["drivers"] == compute_elo(reversed_50)["drivers"]
+
+        # Test 5: Signed attestation bundle verification (valid vs tampered)
+        att_payload = {"spec": SPEC_VERSION, "issuer_pubkey": pub_a, "validators": [{"id": 1}], "servers": [{"id": 7}]}
+        raw_att = canonical_json(att_payload)
+        bundle = {
+            "issuer_pubkey": pub_a,
+            "payload_sha256": hashlib.sha256(raw_att).hexdigest(),
+            "signature": priv_a.sign(raw_att).hex(),
+            "payload": att_payload,
+        }
+        assert verify_signed_attestation_bundle(bundle) is True
+        tampered_bundle = dict(bundle, payload={"spec": SPEC_VERSION, "validators": [], "servers": []})
+        assert verify_signed_attestation_bundle(tampered_bundle) is False
+
         conn.close()
-        print("SELF-TEST PASSED:", {"global": g_map, "server_a": a_map, "server_b": b_map, "teams": global_res["teams"], "nations": global_res["nations"]})
+        print("SELF-TEST PASSED (ELO + 5 Automated Trust/Anti-Sybil/Signature Checks):", {"global": g_map, "server_a": a_map, "server_b": b_map})
 
 
 def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) -> None:
@@ -740,6 +993,9 @@ def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) ->
         res = compute_elo(load_events(conn), trust_map=load_trust_map(conn))
         return web.json_response({"engine": RATING_ENGINE, "nations": res["nations"]})
 
+    async def handle_computed_trust(_request):
+        return web.json_response({"spec": SPEC_VERSION, "servers": evaluate_server_trust(load_events(conn))})
+
     async def sync_loop(_app):
         while True:
             for p in peers:
@@ -765,6 +1021,7 @@ def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) ->
     app.router.add_get("/api/v1/ratings/server/{server}", handle_server_ratings)
     app.router.add_get("/api/v1/ratings/teams", handle_team_ratings)
     app.router.add_get("/api/v1/ratings/nations", handle_nation_ratings)
+    app.router.add_get("/api/v1/trust/computed", handle_computed_trust)
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
 
