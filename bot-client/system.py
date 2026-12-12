@@ -1214,11 +1214,11 @@ BALANCED_CLASSES = [
 
 VALID_TRACKS = [
     "BL1", "BL1R", "BL2", "BL2R", "BL3", "BL3R",
-    "SO1", "SO1R", "SO2", "SO2R", "SO3", "SO3R", "SO4", "SO4R", "SO6", "SO6R",
-    "FE1", "FE2", "FE3", "FE4", "FE5", "FE5R", "FE6", "FE6R",
+    "SO1", "SO1R", "SO2", "SO2R", "SO3", "SO3R", "SO4", "SO4R", "SO5", "SO5R", "SO6", "SO6R",
+    "FE1", "FE1R", "FE2", "FE2R", "FE3", "FE3R", "FE4", "FE4R", "FE5", "FE5R", "FE6", "FE6R",
     "KY1", "KY1R", "KY2", "KY2R", "KY3", "KY3R", 
     "KY4", "KY4R", "KY5", "KY5R", "KY6", "KY6R", "KY7", "KY7R", "KY8", "KY8R",
-    "WE1", "WE1R", "WE2", "WE2R", "WE3", "WE3R", "WE4", "WE4R", "WE5", "WE5R", "WE6", "WE6R", "WE7", "WE7R",
+    "WE1", "WE1R", "WE2", "WE2R", "WE4", "WE4R", "WE5", "WE5R", "WE6", "WE6R", "WE7", "WE7R",
     "AS1", "AS1R", "AS2", "AS2R", "AS3", "AS3R", "AS4", "AS4R", "AS5", "AS5R", "AS6", "AS6R", "AS7", "AS7R", "AS8", "AS8R", "AS9", "AS9R",
     "RO1", "RO2", "RO3", "RO4", "RO5", "RO6", "RO7", "RO8", "RO9", "RO10", "RO11"
 ]
@@ -1231,7 +1231,8 @@ def _track_has_floodlights(track: str) -> bool:
     t_up = str(track or "").strip().upper()
     if not t_up:
         return True
-    if t_up.startswith("RO") or t_up in RALLY_TRACKS:
+    # Rockingham has no floodlights; Fern Bay has unlit sections (Scawen 0.8); BL3 is rallycross
+    if t_up.startswith("RO") or t_up.startswith("FE") or t_up in RALLY_TRACKS:
         return False
     return True
 
@@ -1254,13 +1255,13 @@ BIG_CLASSES = [
 TRACK_LENGTHS = {
     "BL1": 3.3, "BL2": 3.3, "BL3": 1.8,
     "SO1": 2.0, "SO2": 2.0, "SO3": 1.3, "SO4": 4.0, "SO5": 3.1, "SO6": 2.9,
-    "FE1": 1.6, "FE2": 3.1, "FE3": 3.5, "FE4": 6.6, "FE5": 2.0,
-    "KY1": 3.0, "KY2": 5.1, "KY3": 7.4,
-    "KY4": 3.0, "KY5": 3.0, "KY6": 3.0, "KY7": 3.0, "KY8": 1.0,
-    "WE1": 4.4, "WE2": 5.8, "WE3": 0.0, "WE4": 0.5, "WE5": 1.3,
-    "WE6": 3.0, "WE7": 3.0,
+    "FE1": 1.6, "FE2": 3.1, "FE3": 3.5, "FE4": 6.6, "FE5": 2.0, "FE6": 0.7,
+    "KY1": 3.0, "KY2": 5.2, "KY3": 7.4,
+    "KY4": 9.9, "KY5": 3.1, "KY6": 3.0, "KY7": 7.7, "KY8": 2.1,
+    "WE1": 4.4, "WE2": 5.8, "WE4": 0.5, "WE5": 1.3,
+    "WE6": 5.7, "WE7": 4.4,
     "AS1": 1.9, "AS2": 3.1, "AS3": 5.6, "AS4": 8.1, "AS5": 8.8, "AS6": 8.0, "AS7": 5.2,
-    "AS8": 3.0, "AS9": 3.0,
+    "AS8": 5.4, "AS9": 3.9,
     "RO1": 3.1, "RO2": 2.7, "RO3": 2.4, "RO4": 3.3, "RO5": 1.0, "RO6": 1.6, "RO7": 3.9, "RO8": 3.6, "RO9": 2.2, "RO10": 4.1, "RO11": 2.7
 }
 
@@ -1312,7 +1313,7 @@ def get_expected_lap_time_ms(track: str, class_name: str) -> float:
         if 'conn' in locals() and conn: conn.close()
 
     # Fallback to length / speed calculation
-    length_km = TRACK_LENGTHS.get(base_track, TRACK_LENGTHS.get(track, 3.0))
+    length_km = max(0.4, float(TRACK_LENGTHS.get(base_track, TRACK_LENGTHS.get(track, 3.0)) or 3.0))
     speed_kmh = CLASS_SPEEDS.get(class_name, 150)
     expected_hours = length_km / speed_kmh
     return expected_hours * 3600.0 * 1000.0
@@ -1370,7 +1371,7 @@ def calculate_laps(track: str, class_name: str, duration_min: int = 10, avg_w_pe
     finally:
         if conn: conn.close()
 
-    length_km = TRACK_LENGTHS.get(base_track, TRACK_LENGTHS.get(track, 3.0))
+    length_km = max(0.4, float(TRACK_LENGTHS.get(base_track, TRACK_LENGTHS.get(track, 3.0)) or 3.0))
     speed_kmh = CLASS_SPEEDS.get(class_name, 150)
     if avg_w_per_kg is not None and float(avg_w_per_kg) > 0:
         wpkg_speed = max(90, min(250, int(68 + 5.6 * math.sqrt(max(10.0, float(avg_w_per_kg))))))
