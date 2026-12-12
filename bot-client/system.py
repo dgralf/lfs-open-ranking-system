@@ -3908,6 +3908,9 @@ def on_state(packet: bytes):
                 if STATE.qual_timer:
                     STATE.qual_timer.cancel()
                 q_mins = qual_mins if qual_mins > 0 else int(STATE.config.get('qualify_duration', 8) or 8)
+                STATE.current_race['qual_mins'] = int(q_mins)
+                if int(STATE.current_race.get('qual_end_ts') or 0) <= int(time.time()):
+                    STATE.current_race['qual_end_ts'] = int(time.time() + max(1, q_mins) * 60)
                 duration = max(1, q_mins) * 60 + 5
                 STATE.qual_timer = threading.Timer(duration, end_qualification)
                 STATE.qual_timer.daemon = True
@@ -3915,6 +3918,7 @@ def on_state(packet: bytes):
                 need_recover = True
             elif race_in_prog == 1 and old_status in ['qualifying', 'qualifying_overtime', 'qualifying_pending_start', 'qualifying_starting']:
                 STATE.current_race['status'] = 'racing'
+                STATE.current_race['qual_end_ts'] = 0
                 if STATE.qual_timer:
                     STATE.qual_timer.cancel()
                     STATE.qual_timer = None
@@ -4219,7 +4223,9 @@ def on_race_start(packet: bytes):
             'status': 'racing', 'results': [], 'restarting': False,
             'num_players_at_start': num_players,
             'started_players': {},
-            'race_token': time.time()
+            'race_token': time.time(),
+            'qual_mins': int(qual_mins),
+            'qual_end_ts': int(time.time() + int(qual_mins) * 60) if qual_mins > 0 else 0
         })
         STATE.current_track = track
         for ucid, p in STATE.current_race['players'].items():
@@ -4878,16 +4884,23 @@ def json_save_loop():
         if time.time() - last_api_update > 2 and (ARGS.api_key or getattr(STATE, 'identity', None)):
             try:
                 logging.info(f'Sending API Heartbeat Name: {STATE.server_name}')
-                server_info = {
-                    'ip': ARGS.host,
-                    'port': ARGS.insim_port,
-                    'name': STATE.server_name,
-                    'track': STATE.current_track,
-                    'status': STATE.current_race.get('status', 'unknown'),
-                    'players': [],
-                    'timestamp': time.time()
-                }
                 with STATE.lock:
+                    cur_status = STATE.current_race.get('status', 'unknown')
+                    q_end = int(STATE.current_race.get('qual_end_ts') or 0) if cur_status == 'qualifying' else 0
+                    q_rem = max(0, q_end - int(time.time())) if q_end > 0 else 0
+                    server_info = {
+                        'ip': ARGS.host,
+                        'port': ARGS.insim_port,
+                        'name': STATE.server_name,
+                        'track': STATE.current_track,
+                        'status': cur_status,
+                        'laps': int(STATE.current_race.get('laps', 0) or 0),
+                        'qual_mins': int(STATE.current_race.get('qual_mins', 0) or 0),
+                        'qual_end_ts': q_end,
+                        'qual_remaining_s': q_rem,
+                        'players': [],
+                        'timestamp': time.time()
+                    }
                     for p in STATE.current_race['players'].values():
                         # Format similar to save_live_data but for API
                         p_data = {
@@ -4896,7 +4909,8 @@ def json_save_loop():
                             'position': p.get('position', 0),
                             'lap': p.get('laps_done', 0) + 1,
                             'last_lap': format_lap_time(p.get('last_lap_time', 0)),
-                            'split': format_lap_time(p.get('split_time', 0)) if p.get('current_split') else '-'
+                            'split': format_lap_time(p.get('split_time', 0)) if p.get('current_split') else '-',
+                            'spectating': (p.get('plid') is None)
                         }
                         server_info['players'].append(p_data)
                         
