@@ -8,7 +8,7 @@ El sistema **LFS Open Ranking System** se apoya en un robusto mecanismo de valid
 2. **Firma Criptográfica:** Antes de emitirlo, el Bot Cliente calcula el hash SHA-256 de esos resultados en crudo, y lo firma digitalmente con su Llave Privada Ed25519 generada localmente.
 3. **Emisión (Broadcast):** El Bot Cliente envía este paquete (Resultados + Hash + Firma) mediante un POST HTTP seguro al Nodo Validador (`/ingest`).
 4. **Verificación de Firmas:** El `Nodo Validador` recibe el bloque. Consulta su base de datos descentralizada P2P (SQLite) para obtener la clave pública vinculada al `Servidor A`. Con ella, ejecuta un algoritmo matemático para comprobar que la firma fue generada efectivamente por el dueño del servidor y que el JSON no ha sido alterado en ruta.
-5. **Consenso y Gossiping:** Si la firma es correcta y los tiempos son lógicos, el `Nodo Validador` acepta la carrera. Le añade su propia marca de tiempo, la guarda en el registro inmutable (blockchain) y la propaga por la red al resto de nodos para que todos tengan la misma información.
+5. **Consenso y Gossiping:** Si la firma es correcta y los tiempos son lógicos, el `Nodo Validador` acepta la carrera. Le añade su propia marca de tiempo, la guarda en el registro inmutable firmado y la propaga por la red al resto de nodos para que todos tengan la misma información.
 6. **Recálculo de ELO:** Inmediatamente después de la verificación exitosa, el sistema de puntuación entra en acción recalculando el ELO de todos los pilotos involucrados basándose en sus enfrentamientos directos en la carrera.
 
 ## Integración Centralizada, Ejecución Descentralizada

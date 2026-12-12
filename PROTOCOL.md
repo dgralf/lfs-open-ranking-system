@@ -1,5 +1,7 @@
 # LFS Open Ranking System - Protocol Specification
 
+> **Note (`lfs-ors/1.0`):** For the current federated two-layer specification (including OpenAPI 3.1 at `https://lfsrank.com/api/docs`, Per-Server + Global ELO `ors-elo/1.0`, and `/api/v1/federation/*`), see [`SPEC_V1.md`](SPEC_V1.md) and [`openapi.json`](openapi.json).
+
 This document provides the reference specification for the **LFS Open Ranking System** P2P and cryptographic protocol. It is intended for developers who wish to build custom bots, alternative web portals, or integrate their own services with the decentralized ranking network.
 
 By adhering to this specification, any server client (written in Node.js, C#, PHP, etc.) can securely interact with the P2P Validator Nodes without relying on the reference Python implementation (`system.py`).

@@ -29,7 +29,7 @@ Ya no dependemos de un servidor web tradicional en PHP. Ahora, cualquier máquin
 El validador escucha constantemente peticiones de los Bots de LFS y del Portal Web en su endpoint `/ingest`. Sus roles principales incluyen:
 1. **Canjeo de Tokens:** Cuando un bot se conecta usando un Token de Invitación `SRV-`, el Validador verifica el token contra su registro local SQLite, acepta la clave pública Ed25519 del bot, y actúa como un puente sincronizando automáticamente el nuevo servidor hacia la base de datos MySQL del Portal Web.
 2. **Verificación de Firmas:** Para cada resultado de carrera recibido, comprueba la validez matemática de la firma criptográfica para asegurar que los datos provienen genuinamente del bot registrado.
-3. **Libro Mayor Inmutable:** Genera un bloque firmado, calcula el hash SHA-256, y anexa permanentemente la carrera en la base de datos SQLite `validator_node.db` (La Blockchain P2P).
+3. **Registro Inmutable:** Genera un registro firmado, calcula el hash SHA-256, y anexa permanentemente la carrera en la base de datos SQLite `validator_node.db` (registro inmutable firmado).
 4. **Actualizaciones de Elo:** Actualiza de forma segura la escalera global de ELO de los jugadores.
 
 Alojar un validador ayuda a descentralizar el ecosistema, asegurando que LFS Open Ranking System sea siempre rápido, inmutable y resistente a caídas.

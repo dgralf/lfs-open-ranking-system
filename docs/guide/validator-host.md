@@ -29,7 +29,7 @@ We no longer depend on a traditional PHP web server. Now, any machine with Pytho
 The validator constantly listens for requests from LFS Bots and the Web Portal on its `/ingest` endpoint. Its primary roles include:
 1. **Token Redemption:** When a bot connects using an `SRV-` Invite Token, the Validator verifies the token against its local SQLite registry, accepts the bot's Ed25519 public key, and acts as a bridge by automatically synchronizing the new server into the Web Portal's MySQL database.
 2. **Signature Verification:** For every race result received, it checks the mathematical validity of the cryptographic signature to ensure the data truly came from the registered bot.
-3. **Immutable Ledger:** It generates a signed block, calculates the SHA-256 hash, and permanently appends the race into the `validator_node.db` SQLite database (The P2P Blockchain).
+3. **Immutable Ledger:** It generates a signed record, calculates the SHA-256 hash, and permanently appends the race into the `validator_node.db` SQLite database (the append-only signed ledger).
 4. **Elo Updates:** It safely updates the players' global ELO ladder.
 
 Hosting a validator helps decentralize the ecosystem, ensuring that LFS Open Ranking System is always fast, immutable, and resistant to downtime.
