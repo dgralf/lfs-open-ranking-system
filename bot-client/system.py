@@ -117,6 +117,9 @@ class GlobalState:
         self.scheduled_temp_pass: bool = False
         self.qual_pole_uname: Optional[str] = None
         self.event_elig_cache: TTLCache = TTLCache(maxsize=200, ttl=45)
+        self.scheduled_event_block_restart: bool = False
+        self.pending_due_event: Optional[Dict] = None
+        self.pending_due_notified: set = set()
 
         # --- Mods Data ---
         self.mods: List[Dict] = []
@@ -802,6 +805,8 @@ TRANSLATIONS = {
         'sched_spec_max_elo': "^1Evento restringido: ELO max permitido {max_elo} (tienes {elo}).",
         'sched_spec_not_reg': "^1Evento con inscripcion previa obligatoria en lfsrank.com/calendar.php",
         'sched_finished_msg': "^2[EVENTO FINALIZADO] ^7Resultados de ^3{title} ^7enviados a la web.",
+        'sched_waiting_race_msg': "^3[EVENTO] ^7Esperando a que termine la carrera actual para iniciar ^2{title}^3.",
+        'sched_no_new_race_msg': "^3[EVENTO] ^7Sin nueva carrera random: evento programado inminente.",
     },
     'en': {
         'welcome_base': "^7Welcome ^3{uname}^7! Use ^2!help^7 for commands.",
@@ -1150,6 +1155,8 @@ TRANSLATIONS = {
         'sched_spec_max_elo': "^1Restricted event: max ELO {max_elo} allowed (yours: {elo}).",
         'sched_spec_not_reg': "^1Registration required first at lfsrank.com/calendar.php",
         'sched_finished_msg': "^2[EVENT COMPLETED] ^7Results for ^3{title} ^7submitted to web.",
+        'sched_waiting_race_msg': "^3[EVENT] ^7Waiting for active race to finish before starting ^2{title}^3.",
+        'sched_no_new_race_msg': "^3[EVENT] ^7Skipping new random race: scheduled event starting soon.",
     },
 }
 
@@ -2365,6 +2372,7 @@ def poll_scheduled_events_tick():
             if next_ev:
                 sec_until = int(next_ev.get('seconds_until') or 0)
                 STATE.scheduled_event_lock_voting = (sec_until <= 300) or (active_ev is not None)
+                STATE.scheduled_event_block_restart = (sec_until <= 600) or (active_ev is not None)
                 ev_id = int(next_ev['id'])
                 warned_set = STATE.scheduled_warned.setdefault(ev_id, set())
                 mins_left = math.ceil(sec_until / 60.0) if sec_until > 0 else 0
@@ -2382,7 +2390,8 @@ def poll_scheduled_events_tick():
                 else:
                     ev_title = None
             else:
-                STATE.scheduled_event_lock_voting = (active_ev is not None)
+                STATE.scheduled_event_lock_voting = (active_ev is not None) or (getattr(STATE, 'pending_due_event', None) is not None)
+                STATE.scheduled_event_block_restart = (active_ev is not None) or (getattr(STATE, 'pending_due_event', None) is not None)
                 ev_title = None
                 warn_bucket = None
 
@@ -2393,10 +2402,31 @@ def poll_scheduled_events_tick():
             with STATE.lock:
                 already_active = (STATE.active_scheduled_event is not None)
                 changing = getattr(STATE, 'track_change_in_progress', False)
+                cur_status = STATE.current_race.get('status')
+                on_track_now = _count_on_track_players()
             if not already_active and not changing:
-                claim_resp = send_to_api('start_scheduled_event', {'scheduled_race_id': due_ev['id']})
-                if claim_resp and claim_resp.get('claimed'):
-                    threading.Thread(target=apply_scheduled_event, args=(due_ev,), daemon=True).start()
+                wait_policy = bool(due_ev.get('wait_for_race', True))
+                overdue_sec = max(0, -int(due_ev.get('seconds_until') or 0))
+                if wait_policy and cur_status == 'racing' and on_track_now > 0 and overdue_sec < 720:
+                    due_id = int(due_ev['id'])
+                    due_title = str(due_ev.get('title') or f"Event #{due_id}")
+                    should_notify = False
+                    with STATE.lock:
+                        STATE.pending_due_event = due_ev
+                        STATE.scheduled_event_lock_voting = True
+                        STATE.scheduled_event_block_restart = True
+                        if due_id not in STATE.pending_due_notified:
+                            STATE.pending_due_notified.add(due_id)
+                            should_notify = True
+                    if should_notify:
+                        broadcast_localized("sched_waiting_race_msg", title=due_title)
+                        logging.info(f"Scheduled event #{due_id} waiting for active race to finish (overdue={overdue_sec}s).")
+                else:
+                    with STATE.lock:
+                        STATE.pending_due_event = None
+                    claim_resp = send_to_api('start_scheduled_event', {'scheduled_race_id': due_ev['id']})
+                    if claim_resp and claim_resp.get('claimed'):
+                        threading.Thread(target=apply_scheduled_event, args=(due_ev,), daemon=True).start()
     except Exception as e:
         logging.error(f"poll_scheduled_events_tick error: {e}")
     
@@ -5573,6 +5603,12 @@ def process_and_display_results():
             send_message("/pass ")
         STATE.consecutive_races = max_races if max_races > 0 else 1
 
+    with STATE.lock:
+        pending_ev = None if active_ev else getattr(STATE, 'pending_due_event', None)
+        if pending_ev:
+            STATE.pending_due_event = None
+        block_restart = bool(getattr(STATE, 'scheduled_event_block_restart', False) or getattr(STATE, 'scheduled_event_lock_voting', False))
+
     logging.info(f"Cons. Races: {STATE.consecutive_races} / {max_races if max_races > 0 else 'inf'}")
     if getattr(STATE, 'voting_active', False):
         logging.info("Voting is already active (forced). Not auto-restarting.")
@@ -5582,6 +5618,14 @@ def process_and_display_results():
             STATE.current_race['status'] = 'voting'
             STATE.current_voting_options = generate_random_voting_options()
             threading.Thread(target=start_voting, daemon=True).start()
+    elif pending_ev:
+        logging.info(f"Active race ended: launching deferred scheduled event #{pending_ev.get('id')}.")
+        claim_resp = send_to_api('start_scheduled_event', {'scheduled_race_id': pending_ev['id']})
+        if claim_resp and claim_resp.get('claimed'):
+            threading.Thread(target=apply_scheduled_event, args=(pending_ev,), daemon=True).start()
+    elif block_restart:
+        logging.info("Skipping post-race restart/voting: scheduled event starting soon.")
+        broadcast_localized("sched_no_new_race_msg")
     elif max_races > 0 and STATE.consecutive_races >= max_races:
         # Race X/Max Finished -> Results shown -> Start Voting
         logging.info(f"Starting Voting (Race {max_races} Finished)")
