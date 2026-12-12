@@ -6,6 +6,12 @@
 # Environment and secrets
 .env
 .env.*
+*_identity.json
+*.key
+*.pem
+*.db
+*.sqlite
+state.json
 
 # Python
 __pycache__/
