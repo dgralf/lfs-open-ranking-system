@@ -105,6 +105,8 @@ class GlobalState:
         self.practice_timer: Optional[threading.Timer] = None
         self.on_track_plids: set = set()
         self.qual_finishing_players: set = set()
+        self.qual_temporarily_disabled: bool = False
+        self._last_qual_restore_ts: float = 0.0
 
         # --- Mods Data ---
         self.mods: List[Dict] = []
@@ -1524,6 +1526,14 @@ def set_random_configuration(source: str = "auto", allow_mods: bool = True, allo
             logging.info("Ignored set_random_configuration: already in progress.")
             return
         STATE.track_change_in_progress = True
+        if STATE.qual_timer:
+            STATE.qual_timer.cancel()
+            STATE.qual_timer = None
+        STATE.current_race['status'] = 'idle'
+        STATE.current_race['qual_end_ts'] = 0
+        STATE.current_race['pre_race_end_ts'] = 0
+        STATE.current_race['race_token'] = time.time()
+        STATE.qual_temporarily_disabled = False
     
     # 1. Force End of current session
     send_message("/end")
@@ -1616,8 +1626,18 @@ def set_random_configuration(source: str = "auto", allow_mods: bool = True, allo
     # track_cmd_padded = track_cmd.ljust(64, b'\x00')
     # send_packet(struct.pack('<BBBB64s', 17, 13, 0, 0, track_cmd_padded)) 
     
-    # WAIT FOR TRACK LOAD
-    time.sleep(12.0)
+    # WAIT FOR TRACK LOAD (stop waiting early once track loads, then settle)
+    target_track_upper = str(config['track']).upper()
+    load_start = time.time()
+    while time.time() - load_start < 8.0:
+        time.sleep(0.5)
+        elapsed = time.time() - load_start
+        with STATE.lock:
+            cur_t = str(getattr(STATE, 'current_track', '') or '').upper()
+            cur_s = STATE.current_race.get('status')
+        if elapsed >= 3.0 and (cur_t == target_track_upper or cur_s in ('qualifying', 'qualifying_overtime', 'racing')):
+            break
+    time.sleep(1.5)
     broadcast_localized("track_loaded")
 
     # --- Random Time (New 0.7G+ Command) ---
@@ -1659,8 +1679,33 @@ def set_random_configuration(source: str = "auto", allow_mods: bool = True, allo
     send_message(msg)
 
     time.sleep(0.5)
-    # Restart to begin session
-    send_message("/restart")
+    # Only restart if LFS didn't already start qualifying/racing and players are on track.
+    # Sending /restart while qualifying is already active skips straight to the race!
+    with STATE.lock:
+        cur_status = STATE.current_race.get('status')
+        on_track_now = _count_on_track_players()
+
+    should_restart = False
+    if cur_status in ('qualifying', 'qualifying_overtime', 'racing'):
+        logging.info(f"Skipping /restart after track load: session already active (status={cur_status}).")
+    elif on_track_now == 0:
+        logging.info("Skipping /restart after track load: 0 players on track (LFS will start qualifying when first driver joins).")
+    elif qual_mins > 0:
+        time.sleep(3.0)
+        with STATE.lock:
+            cur_status_after = STATE.current_race.get('status')
+            on_track_after = _count_on_track_players()
+        if cur_status_after in ('qualifying', 'qualifying_overtime', 'racing') or on_track_after == 0:
+            logging.info(f"Skipping /restart after track load settle: status={cur_status_after}, on_track={on_track_after}.")
+        else:
+            should_restart = True
+    else:
+        should_restart = True
+
+    if should_restart:
+        logging.info(f"Sending /restart after track load (status={cur_status}, on_track={on_track_now}, qual={qual_mins}).")
+        send_message("/restart")
+
     send_message(get_msg('new_config_msg', 0, source=source))
     send_message(f"{config['track']} - {config['name'].split(' - ', 1)[1] if ' - ' in config['name'] else config['name']}")
 
@@ -1673,8 +1718,6 @@ def set_random_configuration(source: str = "auto", allow_mods: bool = True, allo
         STATE.track_change_in_progress = False
     
     time.sleep(1)
-    request_full_state_update()
-
     request_full_state_update()
 
 # --- ADMIN COMMAND: !random ---
@@ -3481,6 +3524,7 @@ def on_connection_leave(packet: bytes):
     except:
         return
 
+    restore_qual_empty = False
     with STATE.lock:
         if ucid in STATE.current_race['players']:
             pname = STATE.current_race['players'][ucid].get('uname', 'Unknown')
@@ -3490,7 +3534,14 @@ def on_connection_leave(packet: bytes):
         # --- EMPTY SERVER LOGIC ---
         # If total reported by LFS is 0, or our local list is empty
         if total == 0 or len(STATE.current_race['players']) == 0:
-            logging.info("Empty server. Starting rotation timer (30s)...")
+            STATE.current_race['status'] = 'idle'
+            STATE.current_race['qual_end_ts'] = 0
+            STATE.current_race['pre_race_end_ts'] = 0
+            if STATE.qual_timer:
+                STATE.qual_timer.cancel()
+                STATE.qual_timer = None
+            restore_qual_empty = True
+            logging.info("Empty server. Set status to idle. Starting rotation timer (30s)...")
             if STATE.empty_server_timer:
                 STATE.empty_server_timer.cancel()
             
@@ -3503,6 +3554,9 @@ def on_connection_leave(packet: bytes):
                 STATE.empty_server_timer.start()
             else:
                 logging.info("Auto-Rotation Disabled in Config.")
+
+    if restore_qual_empty:
+        _restore_qual_if_needed("empty_server", force=True)
 
 def on_player_join(packet: bytes):
     if len(packet) < 44: return
@@ -3909,27 +3963,19 @@ def on_tiny(packet: bytes):
     if subt == 0: # TINY_NONE - Keep Alive
         send_packet(struct.pack('<BBBB', 1, 3, 0, 0))
     elif subt == 14: # TINY_REN - Race End
+        need_empty_force_start = False
         with STATE.lock:
              status = STATE.current_race['status']
              
              if status == 'qualifying':
                  logging.info("Qualifying Finished (TINY_REN). Checking for active laps...")
-                 STATE.current_race['status'] = 'qualifying_overtime'
-                 
-                 # Identify players currently on track (checking last cache or assuming active plids)
-                 # We can use started_players or just players dict which contains NPLs (on track)
-                 active_plids = []
-                 for p in STATE.current_race['players'].values():
-                     # Only if they are physically on track? 
-                     # NPL means they are on track.
-                     active_plids.append(p['plid'])
+                 active_plids = [p['plid'] for p in STATE.current_race['players'].values() if p.get('plid') is not None]
                  
                  if not active_plids:
-                     logging.info("No active players. Restarting immediately.")
-                     broadcast_localized("qual_finished_restart")
-                     time.sleep(1)
-                     send_message("/restart", 0)
+                     logging.info("TINY_REN: No active players on track. Delegating to force_race_start_now.")
+                     need_empty_force_start = True
                  else:
+                     STATE.current_race['status'] = 'qualifying_overtime'
                      STATE.qual_finishing_players = set(active_plids)
                      broadcast_localized("qual_time_expired")
                      threading.Thread(target=check_qual_overtime, daemon=True).start()
@@ -3937,6 +3983,8 @@ def on_tiny(packet: bytes):
              elif status == 'racing':
                  logging.info("Race Finished (TINY_REN). Processing results immediately.")
                  threading.Thread(target=process_and_display_results, daemon=True).start()
+        if need_empty_force_start:
+            threading.Thread(target=force_race_start_now, daemon=True).start()
 
 def on_state(packet: bytes):
     if len(packet) < 28: return
@@ -3952,6 +4000,7 @@ def on_state(packet: bytes):
         need_recover = False
         recover_token = None
         need_force_start = False
+        need_restore_idle_qual = False
 
         with STATE.lock:
             if track and track.strip():
@@ -3965,6 +4014,7 @@ def on_state(packet: bytes):
                 recover_token = STATE.current_race.get('race_token') or time.time()
                 STATE.current_race['race_token'] = recover_token
                 STATE.current_race['last_qual_activity'] = time.time()
+                STATE.qual_temporarily_disabled = False
                 if STATE.qual_timer:
                     STATE.qual_timer.cancel()
                 q_mins = qual_mins if qual_mins > 0 else int(STATE.config.get('qualify_duration', 8) or 8)
@@ -3983,8 +4033,10 @@ def on_state(packet: bytes):
                 if STATE.qual_timer:
                     STATE.qual_timer.cancel()
                     STATE.qual_timer = None
-            elif old_status in ['qualifying', 'qualifying_overtime'] and race_in_prog == 0:
+            elif old_status in ['qualifying', 'qualifying_overtime'] and race_in_prog == 0 and not getattr(STATE, 'track_change_in_progress', False):
                 need_force_start = True
+            elif race_in_prog == 0 and qual_mins == 0 and not getattr(STATE, 'track_change_in_progress', False) and old_status not in ('qualifying_pending_start', 'pre_race_countdown', 'qualifying_starting'):
+                need_restore_idle_qual = True
 
         if need_recover:
             logging.info(f"ISP_STA: Recovered qualifying state on reconnect (Q={qual_mins}m). Armed timer & monitor.")
@@ -3993,6 +4045,8 @@ def on_state(packet: bytes):
         elif need_force_start:
             logging.info("ISP_STA: Qualification Ended (RaceInProg=0). Triggering race start flow.")
             threading.Thread(target=force_race_start_now, daemon=True).start()
+        elif need_restore_idle_qual:
+            _restore_qual_if_needed("idle_sta_qual_zero", force=True)
 
     except Exception as e:
         logging.error(f"Error parsing ISP_STA: {e}")
@@ -4083,6 +4137,8 @@ def on_player_leave_race(packet: bytes): # ISP_PLL
                 p['plid'] = None 
                 found_ucid = u
                 break
+        if STATE.current_race.get('status') in ('qualifying', 'qualifying_overtime'):
+            STATE.current_race['last_qual_activity'] = time.time()
         
 def monitor_qual_emptiness(race_token):
     logging.info("Starting Emptiness Monitor...")
@@ -4091,6 +4147,7 @@ def monitor_qual_emptiness(race_token):
         STATE.current_race['last_qual_activity'] = time.time()
 
     should_force = False
+    empty_since = None
     while True:
         time.sleep(5)
         with STATE.lock:
@@ -4111,6 +4168,7 @@ def monitor_qual_emptiness(race_token):
 
             # Dynamic Timeout
             if on_track_count > 0:
+                empty_since = None
                 best_lap = 0
                 laps = [p.get('best_lap', 0) for p in STATE.current_race['players'].values() if p.get('best_lap', 0) > 0]
                 if laps: best_lap = min(laps)
@@ -4122,16 +4180,18 @@ def monitor_qual_emptiness(race_token):
                     expected_ms = get_expected_lap_time_ms(STATE.current_track, class_name)
 
                 timeout = max(120.0, (expected_ms * 1.1) / 1000.0)
-            else:
-                timeout = 60.0
-
-            if idle_time >= timeout:
-                if on_track_count > 0:
+                if idle_time >= timeout:
                     logging.info(f"Idle for {idle_time:.1f}s despite {on_track_count} players. Transitioning to race.")
-                else:
-                    logging.info(f"Empty (0 players on track) for {idle_time:.1f}s. Preparing race start on first driver join.")
-                should_force = True
-                break
+                    should_force = True
+                    break
+            else:
+                if empty_since is None:
+                    empty_since = time.time()
+                empty_elapsed = time.time() - empty_since
+                if empty_elapsed >= 60.0:
+                    logging.info(f"Empty (0 players on track) continuously for {empty_elapsed:.1f}s. Preparing race start on first driver join.")
+                    should_force = True
+                    break
 
     if should_force:
         force_race_start_now()
@@ -4206,6 +4266,33 @@ def _get_pre_race_delay() -> int:
     return max(0, min(120, val))
 
 
+def _get_configured_qual_mins() -> int:
+    with STATE.lock:
+        try:
+            val = int(STATE.config.get('qualify_duration', 8))
+        except Exception:
+            val = 8
+    return max(0, min(60, val))
+
+
+def _restore_qual_if_needed(reason: str, force: bool = False) -> bool:
+    """Restore LFS /qual setting after an empty-track /qual 0 skip or idle reset."""
+    with STATE.lock:
+        if not force and not getattr(STATE, 'qual_temporarily_disabled', False):
+            return False
+        now = time.time()
+        if force and (now - getattr(STATE, '_last_qual_restore_ts', 0.0)) < 10.0 and not getattr(STATE, 'qual_temporarily_disabled', False):
+            return False
+        STATE.qual_temporarily_disabled = False
+        STATE._last_qual_restore_ts = now
+    q_mins = _get_configured_qual_mins()
+    if q_mins > 0:
+        logging.info(f"Restoring /qual {q_mins} ({reason})")
+        send_message(f"/qual {q_mins}")
+        return True
+    return False
+
+
 def _run_pre_race_countdown(race_token: Any, first_join: bool = False):
     delay = _get_pre_race_delay()
     if delay > 0:
@@ -4266,6 +4353,7 @@ def force_race_start_now():
         if on_track == 0:
             STATE.current_race['status'] = 'qualifying_pending_start'
             STATE.current_race['pre_race_end_ts'] = 0
+            STATE.qual_temporarily_disabled = True
         else:
             STATE.current_race['status'] = 'pre_race_countdown'
 
@@ -4333,7 +4421,7 @@ def on_race_start(packet: bytes):
 
     with STATE.lock:
         STATE.current_race.update({
-            'status': 'racing', 'results': [], 'restarting': False,
+            'status': 'qualifying' if qual_mins > 0 else 'racing', 'results': [], 'restarting': False,
             'num_players_at_start': num_players,
             'started_players': {},
             'race_token': time.time(),
@@ -4382,6 +4470,7 @@ def on_race_start(packet: bytes):
         
         with STATE.lock: 
             STATE.current_race['status'] = 'qualifying'
+            STATE.qual_temporarily_disabled = False
             # Remove legacy reset, relying on TINY_NPL
             # STATE.on_track_plids = set() 
             
@@ -4408,6 +4497,8 @@ def on_race_start(packet: bytes):
         # Let's Skip DB insert for Qual to avoid "Race ID" confusion.
     else:
         logging.info(f"RACE START: {track}, Laps={laps}, Players={num_players}")
+        if laps > 0:
+            _restore_qual_if_needed("race_started")
         
         # Force NPL update (Type 14 = TINY_NPL) with ReqI=1
         send_packet(struct.pack('<BBBB', 1, 3, 1, 14))
@@ -4785,6 +4876,8 @@ def end_voting():
 def race_restart_countdown():
     broadcast_localized("restart_msg", time="10s")
     time.sleep(10)
+    if _restore_qual_if_needed("post_race_restart", force=True):
+        time.sleep(0.3)
     send_message("/restart")
 
 def request_full_state_update():
