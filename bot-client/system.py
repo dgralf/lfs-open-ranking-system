@@ -489,6 +489,7 @@ TRANSLATIONS = {
         'desc_elo': "^7Ver tu ELO",
         'desc_team': "^7Gestion de equipos",
         'desc_nations': "^7Ranking de paises",
+        'desc_calendar': "^7Ver proximas carreras programadas",
         'desc_resetui': "^7Resetear interfaz",
         'desc_mods': "^7Ver Mods activos",
         'desc_random': "^7Randomizar Grid (Admin)",
@@ -514,6 +515,20 @@ TRANSLATIONS = {
         'btn_sr': "[Records]",
         'btn_teams': "[Equipos]",
         'btn_nations': "[Paises]",
+        'btn_calendar': "[Calendario]",
+        'calendar_title': "^3Calendario de Carreras",
+        'calendar_col_when': "Inicio",
+        'calendar_col_event': "Evento",
+        'calendar_col_combo': "Combo",
+        'calendar_col_req': "Acceso",
+        'calendar_live': "^2EN CURSO",
+        'calendar_open': "Libre",
+        'calendar_reg_short': "Insc.",
+        'calendar_empty': "^3[Calendario] ^7No hay carreras programadas. Web: ^2lfsrank.com/calendar.php",
+        'calendar_web_hint': "^7Pulsa una fila para detalles | Web: ^2lfsrank.com/calendar.php",
+        'calendar_detail': "^3[Evento] ^7{title} | ^6{start_utc} UTC ^7({when})",
+        'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
+        'calendar_error': "^1No se pudo cargar el calendario.",
         'team_usage_join': "Uso: !team join <ID>",
         'invalid_id': "ID invalido",
         'db_error': "Error de BD",
@@ -840,6 +855,7 @@ TRANSLATIONS = {
         'desc_elo': "^7View your ELO",
         'desc_team': "^7Team Management",
         'desc_nations': "^7Nations Ranking",
+        'desc_calendar': "^7View upcoming scheduled races",
         'desc_resetui': "^7Reset UI",
         'err_track_car': "You must be on track with a car.",
         'err_no_data': "No data found.",
@@ -876,6 +892,20 @@ TRANSLATIONS = {
         'btn_sr': "[Records]",
         'btn_teams': "[Teams]",
         'btn_nations': "[Nations]",
+        'btn_calendar': "[Calendar]",
+        'calendar_title': "^3Race Calendar",
+        'calendar_col_when': "Starts",
+        'calendar_col_event': "Event",
+        'calendar_col_combo': "Combo",
+        'calendar_col_req': "Access",
+        'calendar_live': "^2LIVE",
+        'calendar_open': "Open",
+        'calendar_reg_short': "Reg",
+        'calendar_empty': "^3[Calendar] ^7No upcoming scheduled races. Web: ^2lfsrank.com/calendar.php",
+        'calendar_web_hint': "^7Click a row for details | Web: ^2lfsrank.com/calendar.php",
+        'calendar_detail': "^3[Event] ^7{title} | ^6{start_utc} UTC ^7({when})",
+        'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
+        'calendar_error': "^1Could not load calendar.",
         'team_usage_join': "Usage: !team join <ID>",
         'invalid_id': "Invalid ID",
         'db_error': "DB Error",
@@ -2599,7 +2629,8 @@ def create_menu_buttons(ucid: int, current_cmd: str, start_y: int, req_i_counter
         ("!mypb", get_msg('btn_mypb', ucid), 203),
         ("!sr", get_msg('btn_sr', ucid), 204),
         ("!teams", get_msg('btn_teams', ucid), 205),
-        ("!nations", get_msg('btn_nations', ucid), 206)
+        ("!nations", get_msg('btn_nations', ucid), 206),
+        ("!calendar", get_msg('btn_calendar', ucid), 207)
     ]
     req_is = {}
     
@@ -2828,12 +2859,13 @@ def on_button_click(packet: bytes):
                  elif cmd == "!sr": show_records(ucid, new_page)
                  elif cmd == "!teams": show_teams(ucid, new_page)
                  elif cmd == "!nations": show_nations(ucid, new_page)
+                 elif cmd == "!calendar": show_calendar(ucid, new_page)
                  elif cmd == "!help": cmd_help(ucid, new_page)
                  elif cmd == "!admin_categories": show_admin_categories(ucid, new_page)
         return
 
-    # Bottom Menu Buttons - IDs 200-206
-    if 200 <= click_id <= 206:
+    # Bottom Menu Buttons - IDs 200-207
+    if 200 <= click_id <= 207:
         if click_id == 200: show_rank(ucid)
         elif click_id == 201: show_topwins(ucid)
         elif click_id == 202: show_topcars(ucid)
@@ -2841,6 +2873,7 @@ def on_button_click(packet: bytes):
         elif click_id == 204: cmd_wr(ucid, [])
         elif click_id == 205: show_teams(ucid)
         elif click_id == 206: show_nations(ucid)
+        elif click_id == 207: show_calendar(ucid)
         return
 
     # Interaction Logic for Tables - IDs 100-239
@@ -2859,6 +2892,12 @@ def on_button_click(packet: bytes):
         
         if state and state.get('cmd') == '!badcombo':
             handle_badcombo_click(ucid, click_id)
+            return
+
+        if state and state.get('cmd') == '!calendar':
+            events = state.get('events', [])
+            if 0 <= row_idx < len(events):
+                show_calendar_event_detail(ucid, events[row_idx])
             return
 
         logging.info(f"TABLE CLICK: ucid={ucid} click_id={click_id} row={row_idx} col={col_idx} cmd={state.get('cmd') if state else 'None'}")
@@ -3070,6 +3109,7 @@ def on_button_click(packet: bytes):
                 elif cmd == "!sr": cmd_wr(ucid, [])
                 elif cmd == "!teams": show_teams(ucid)
                 elif cmd == "!nations": show_nations(ucid)
+                elif cmd == "!calendar": show_calendar(ucid)
                 return
     with STATE.lock:
         if STATE.voting_active and 210 <= click_id < 210 + len(STATE.current_voting_options):
@@ -3533,6 +3573,7 @@ def cmd_help(ucid: int, page: int = 1):
         ["!team", 'desc_team', 'teams'],
         ["!teams", 'desc_teams', 'teams'],
         ["!nations", 'desc_nations', 'teams'],
+        ["!calendar", 'desc_calendar', None],
         ["!vote", 'desc_vote', 'voting'],
         ["!register", 'desc_reg', 'register'],
         ["!lang", 'desc_lang', 'help'],
@@ -4026,6 +4067,108 @@ def show_nations(ucid: int, page: int = 1):
             display_table_with_menu(ucid, get_msg('nations_rank_title', ucid), headers, data, "!nations", page, total_pages)
     finally:
         conn.close()
+
+def _format_calendar_countdown(seconds_until: int, status: str, ucid: int) -> str:
+    if str(status or '').lower() in ('running', 'starting') or int(seconds_until or 0) <= 0:
+        return get_msg('calendar_live', ucid)
+    secs = max(0, int(seconds_until))
+    days = secs // 86400
+    hours = (secs % 86400) // 3600
+    mins = (secs % 3600) // 60
+    if days > 0:
+        return f"{days}d {hours}h"
+    if hours > 0:
+        return f"{hours}h {mins}m"
+    return f"{max(1, mins)}m"
+
+def _format_calendar_access(ev: Dict[str, Any], ucid: int) -> str:
+    parts = []
+    min_elo = int(ev.get('min_elo') or 0)
+    max_elo = int(ev.get('max_elo') or 0)
+    if min_elo > 0 and max_elo > 0:
+        parts.append(f"{min_elo}-{max_elo}")
+    elif min_elo > 0:
+        parts.append(f"ELO {min_elo}+")
+    elif max_elo > 0:
+        parts.append(f"ELO <={max_elo}")
+    if ev.get('registration_required'):
+        parts.append(get_msg('calendar_reg_short', ucid))
+    return " ".join(parts) if parts else get_msg('calendar_open', ucid)
+
+def _format_calendar_combo(ev: Dict[str, Any]) -> str:
+    track = str(ev.get('track') or 'RANDOM').strip() or 'RANDOM'
+    car = str(ev.get('car') or '').strip()
+    return f"{track} {car}" if car else track
+
+def show_calendar_event_detail(ucid: int, ev: Dict[str, Any]):
+    start_utc = str(ev.get('start_time_utc') or '')[:16]
+    when = _format_calendar_countdown(int(ev.get('seconds_until') or 0), str(ev.get('status') or 'scheduled'), ucid)
+    title = str(ev.get('title') or '').strip()
+    champ_name = str(ev.get('championship_name') or '').strip()
+    rnd = int(ev.get('round_number') or 0)
+    if champ_name:
+        full_title = f"{champ_name} R{rnd}: {title}" if (rnd > 0 and title) else (f"{champ_name} R{rnd}" if rnd > 0 else (title or champ_name))
+    else:
+        full_title = title or f"Event #{ev.get('id', '?')}"
+
+    combo = _format_calendar_combo(ev)
+    meta_parts = []
+    laps = int(ev.get('laps') or 0)
+    qual = int(ev.get('qual_mins') or 0)
+    if laps > 0:
+        meta_parts.append(f"{laps}L")
+    if qual > 0:
+        meta_parts.append(f"Q{qual}m")
+    meta_parts.append(_format_calendar_access(ev, ucid))
+    if ev.get('has_password'):
+        meta_parts.append("Pass")
+
+    send_message(get_msg('calendar_detail', ucid, title=full_title, start_utc=start_utc, when=when), ucid)
+    send_message(get_msg('calendar_detail_meta', ucid, combo=combo, meta=" | ".join(meta_parts)), ucid)
+
+def show_calendar(ucid: int, page: int = 1):
+    res = send_to_api('get_scheduled_events', {'page': page, 'limit': 6})
+    if not res or res.get('status') != 'success':
+        send_message(get_msg('calendar_error', ucid), ucid)
+        return
+
+    events = res.get('events') or []
+    if not events:
+        send_message(get_msg('calendar_empty', ucid), ucid)
+        return
+
+    cur_page = max(1, int(res.get('page') or page))
+    total_pages = max(1, int(res.get('total_pages') or 1))
+    headers = [
+        get_msg('calendar_col_when', ucid),
+        get_msg('calendar_col_event', ucid),
+        get_msg('calendar_col_combo', ucid),
+        get_msg('calendar_col_req', ucid),
+    ]
+    data = []
+    for ev in events:
+        title = str(ev.get('title') or '').strip()
+        champ_name = str(ev.get('championship_name') or '').strip()
+        rnd = int(ev.get('round_number') or 0)
+        if rnd > 0 and title and not title.upper().startswith(f"R{rnd}"):
+            ev_label = f"R{rnd} {title}"
+        elif title:
+            ev_label = title
+        elif champ_name:
+            ev_label = f"{champ_name} R{rnd}" if rnd > 0 else champ_name
+        else:
+            ev_label = f"Event #{ev.get('id', '?')}"
+        data.append([
+            _format_calendar_countdown(int(ev.get('seconds_until') or 0), str(ev.get('status') or 'scheduled'), ucid),
+            ev_label[:30],
+            _format_calendar_combo(ev),
+            _format_calendar_access(ev, ucid),
+        ])
+
+    display_table_with_menu(ucid, get_msg('calendar_title', ucid), headers, data, "!calendar", cur_page, total_pages)
+    if ucid in PAGE_STATE:
+        PAGE_STATE[ucid]['events'] = events
+    send_message(get_msg('calendar_web_hint', ucid), ucid)
 
 def cmd_pb(ucid: int, args: List[str]):
     uname = ""
@@ -4523,6 +4666,8 @@ def on_message(packet: bytes):
     # New Commands around here
     elif cmd == '!nations':
         show_nations(ucid)
+    elif cmd in ('!calendar', '!cal', '!events'):
+        show_calendar(ucid)
     elif cmd == '!mods':
         cmd_list_mods(ucid)
     elif cmd == '!allcars':
