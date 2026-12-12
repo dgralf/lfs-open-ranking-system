@@ -1228,15 +1228,17 @@ TARMAC_TRACKS = [t for t in VALID_TRACKS if t not in RALLY_TRACKS]
 
 # Classes that must stay on Tarmac (Slicks, Formula, Kart)
 TARMAC_ONLY_CLASSES = [
-    "UFR", "XFR", "UFR + XFR", "FXR", "XRR", "FZR", "GTR Mix",
-    "MRT", "FBM", "FOX", "FO8", "BF1"
+    "U17", "GTR", "UFR", "XFR", "UFR + XFR", "FXR", "XRR", "FZR", "GTR Mix",
+    "MRT", "FBM", "FOX", "FO8", "BF1",
+    "GT3", "GT4", "MOD_GTR", "JGT", "TOURING", "MOD_FORMULA", "MOD_F1", "PROTOTYPE", "BIKE", "STREET"
 ]
 
 # Small/Kart tracks (No big cars here)
 SMALL_TRACKS = ["WE4", "WE4R", "WE5", "WE5R", "AS1", "AS1R", "RO6", "RO7", "RO11", "KY8", "KY8R"]
 # Big/Fast classes that shouldn't race on small tracks
 BIG_CLASSES = [
-    "UFR", "XFR", "UFR + XFR", "FXR", "XRR", "FZR", "GTR Mix", "FO8", "BF1"
+    "U17", "GTR", "UFR", "XFR", "UFR + XFR", "FXR", "XRR", "FZR", "GTR Mix", "FO8", "BF1",
+    "GT3", "GT4", "MOD_GTR", "JGT", "MOD_FORMULA", "MOD_F1", "PROTOTYPE"
 ]
 
 # Track Lengths in KM (Approx)
@@ -1261,7 +1263,10 @@ CLASS_SPEEDS = {
     "MRT": 110, "FBM": 170, "FOX": 180,
     "XFR": 190, "UFR": 190, "UFR + XFR": 190,
     "FXR": 195, "XRR": 195, "FZR": 195, "GTR Mix": 195,
-    "FO8": 220, "BF1": 250
+    "FO8": 220, "BF1": 250,
+    "GT3": 195, "GT4": 180, "MOD_GTR": 190, "JGT": 195,
+    "TOURING": 165, "RALLY": 140, "MOD_FORMULA": 205, "MOD_F1": 245,
+    "PROTOTYPE": 225, "BIKE": 175, "BUGGY": 115, "STREET": 145
 }
 def get_expected_lap_time_ms(track: str, class_name: str) -> float:
     base_track = track[:3]
@@ -1388,7 +1393,7 @@ BASE_CATEGORIES = [
     {"name": "TBO", "cars": ["XRT", "RB4", "FXO"], "code": 4 | 8 | 16},
     {"name": "GTR", "cars": ["FXR", "XRR", "FZR"], "code": 32768 | 65536 | 131072},
     {"name": "U17", "cars": ["UFR", "XFR"], "code": 8192 | 4096},
-    {"name": "LRF", "cars": ["LX4", "LX6"], "code": 32 | 64},
+    {"name": "LRF", "cars": ["LX4", "LX6", "RAC"], "code": 32 | 64 | 512},
     {"name": "UF1", "cars": ["UF1"], "code": 256},
     {"name": "FZ5", "cars": ["FZ5"], "code": 1024},
     {"name": "MRT", "cars": ["MRT"], "code": 128},
@@ -1398,14 +1403,105 @@ BASE_CATEGORIES = [
     {"name": "BF1", "cars": ["BF1"], "code": 262144}
 ]
 
+MOD_CATEGORY_NAMES = [
+    "GT3", "GT4", "MOD_GTR", "JGT", "TOURING", "RALLY",
+    "MOD_FORMULA", "MOD_F1", "PROTOTYPE", "BIKE", "BUGGY", "STREET"
+]
+ALL_CATEGORY_NAMES = [c["name"] for c in BASE_CATEGORIES] + MOD_CATEGORY_NAMES
+
+MOD_CATEGORY_MAX_CARS = {
+    "GT3": 6, "GT4": 5, "MOD_GTR": 4, "JGT": 6,
+    "TOURING": 4, "RALLY": 4, "MOD_FORMULA": 3, "MOD_F1": 3,
+    "PROTOTYPE": 5, "BIKE": 5, "BUGGY": 3, "STREET": 4
+}
+
+CATEGORY_ALIASES = {
+    "XFG": "GTI", "XRG": "GTI",
+    "XRT": "TBO", "RB4": "TBO", "FXO": "TBO",
+    "XRR": "GTR", "FXR": "GTR", "FZR": "GTR",
+    "UFR": "U17", "XFR": "U17",
+    "LX4": "LRF", "LX6": "LRF", "RAC": "LRF",
+    "GT": "MOD_GTR", "MODGTR": "MOD_GTR",
+    "FORMULA": "MOD_FORMULA", "MODFORMULA": "MOD_FORMULA",
+    "F1": "MOD_F1", "MODF1": "MOD_F1",
+    "PROTO": "PROTOTYPE", "PROTOTYPES": "PROTOTYPE", "LMP": "PROTOTYPE",
+    "BIKES": "BIKE", "MOTO": "BIKE", "MOTOS": "BIKE",
+    "TCR": "TOURING", "SUPERGT": "JGT", "JGTC": "JGT",
+    "BUGGIES": "BUGGY", "OFFROAD": "BUGGY"
+}
+
+def _resolve_mod_category(mod: Dict) -> str:
+    cat = str(mod.get("category") or "").strip().upper()
+    if cat == "OTHER":
+        return "OTHER"
+    if cat in MOD_CATEGORY_NAMES:
+        return cat
+    lfs_cls = str(mod.get("lfs_class") or "").strip()
+    cls_map = {
+        "GT": "MOD_GTR",
+        "Formula": "MOD_FORMULA",
+        "Formula SAE": "MOD_FORMULA",
+        "Formula 1": "MOD_F1",
+        "Prototype": "PROTOTYPE",
+        "Bike": "BIKE",
+        "Buggy": "BUGGY",
+        "Touring car": "TOURING",
+        "Saloon car": "STREET",
+    }
+    return cls_map.get(lfs_cls, "STREET")
+
+def _normalize_category_arg(arg: str) -> Optional[str]:
+    if not arg:
+        return None
+    up = arg.strip().upper()
+    if up in ALL_CATEGORY_NAMES:
+        return up
+    return CATEGORY_ALIASES.get(up)
+
+def _build_mod_category_pool(allowed_classes: List[str], ignore_filter: bool = False) -> List[Dict]:
+    grouped: Dict[str, List[Dict]] = {}
+    with STATE.lock:
+        mods_snapshot = list(STATE.mods)
+    for m in mods_snapshot:
+        mid = str(m.get("id") or "").strip().upper()
+        if not mid:
+            continue
+        cat = _resolve_mod_category(m)
+        if cat == "OTHER":
+            continue
+        grouped.setdefault(cat, []).append({"name": m.get("name") or mid, "id": mid})
+
+    pool = []
+    for cat in MOD_CATEGORY_NAMES:
+        items = grouped.get(cat)
+        if not items:
+            continue
+        if not ignore_filter and allowed_classes and cat not in allowed_classes:
+            continue
+        pick_n = min(len(items), MOD_CATEGORY_MAX_CARS.get(cat, 4))
+        chosen = items if len(items) <= pick_n else random.sample(items, pick_n)
+        pool.append({
+            "name": cat,
+            "cars": [it["name"] for it in chosen],
+            "code": 0,
+            "mod_ids": [it["id"] for it in chosen],
+            "is_mod_cat": True,
+        })
+    return pool
+
 # --- Generate balanced configuration ---
-def generate_balanced_config(allow_mods: Optional[bool] = None, allow_standard: bool = True, _depth: int = 0) -> Dict:
+def generate_balanced_config(
+    allow_mods: Optional[bool] = None,
+    allow_standard: bool = True,
+    forced_category: Optional[str] = None,
+    _depth: int = 0
+) -> Dict:
     if allow_mods is None:
         with STATE.lock:
             allow_mods = bool(STATE.config.get('allow_mods', True))
 
     # Check for Admin Override
-    override_cars = getattr(STATE, 'allowed_cars_filter', None)
+    override_cars = getattr(STATE, 'allowed_cars_filter', None) if not forced_category else None
     mod_id = None
     
     if override_cars:
@@ -1416,33 +1512,39 @@ def generate_balanced_config(allow_mods: Optional[bool] = None, allow_standard: 
         possible_tracks = VALID_TRACKS
     else:
         # 1. Read Multi-Class Config from STATE
-        max_multi = int(STATE.config.get('max_multi_class', 1))
-        fixed_multi = bool(STATE.config.get('multi_class_fixed', False))
-        allowed_classes = STATE.config.get('allowed_classes', [])
+        with STATE.lock:
+            max_multi = int(STATE.config.get('max_multi_class', 1))
+            fixed_multi = bool(STATE.config.get('multi_class_fixed', False))
+            allowed_classes = list(STATE.config.get('allowed_classes', []))
         
-        num_classes = max_multi if fixed_multi else random.randint(1, max(1, max_multi))
+        forced_norm = _normalize_category_arg(forced_category) if forced_category else None
+        num_classes = 1 if forced_norm else (max_multi if fixed_multi else random.randint(1, max(1, max_multi)))
         
         # 2. Build Pools
         pool_std = []
-        if allow_standard:
+        if allow_standard or (forced_norm and forced_norm in [c['name'] for c in BASE_CATEGORIES]):
             for c in BASE_CATEGORIES:
-                if not allowed_classes or c['name'] in allowed_classes:
+                if forced_norm:
+                    if c['name'] == forced_norm:
+                        pool_std.append(c)
+                elif not allowed_classes or c['name'] in allowed_classes:
                     pool_std.append(c)
                     
         pool_mods = []
-        if allow_mods:
-            valid_mods = [m for m in STATE.mods if m.get('id')]
-            for m in valid_mods:
-                pool_mods.append({
-                    "name": m['name'],
-                    "cars": [m['name']],
-                    "code": 0,
-                    "mod_id": m['id']
-                })
+        if allow_mods or (forced_norm and forced_norm in MOD_CATEGORY_NAMES):
+            all_mod_cats = _build_mod_category_pool(allowed_classes, ignore_filter=bool(forced_norm))
+            for mc in all_mod_cats:
+                if forced_norm:
+                    if mc['name'] == forced_norm:
+                        pool_mods.append(mc)
+                else:
+                    pool_mods.append(mc)
         
         # Combine pools if both are allowed
         chosen_pool = []
-        if allow_mods and allow_standard:
+        if forced_norm:
+            chosen_pool = pool_mods if forced_norm in MOD_CATEGORY_NAMES else pool_std
+        elif allow_mods and allow_standard:
             chosen_pool = pool_std + pool_mods
         elif allow_mods:
             chosen_pool = pool_mods
@@ -1456,7 +1558,7 @@ def generate_balanced_config(allow_mods: Optional[bool] = None, allow_standard: 
         num_to_pick = min(num_classes, len(chosen_pool))
         selected_classes = random.sample(chosen_pool, max(1, num_to_pick))
         
-        # 4. Combine them
+        # 4. Combine them (cap mod_ids at 6 max so /mods=... stays under 63-byte IS_MST limit)
         cls_code = 0
         car_names_list = []
         mod_ids = []
@@ -1466,19 +1568,27 @@ def generate_balanced_config(allow_mods: Optional[bool] = None, allow_standard: 
             cls_code |= c['code']
             car_names_list.extend(c['cars'])
             combined_class_names.append(c['name'])
-            if c.get('mod_id'):
+            if c.get('mod_ids'):
+                for mid in c['mod_ids']:
+                    if mid not in mod_ids:
+                        mod_ids.append(mid)
+            elif c.get('mod_id') and c['mod_id'] not in mod_ids:
                 mod_ids.append(c['mod_id'])
                 
+        if len(mod_ids) > 6:
+            mod_ids = random.sample(mod_ids, 6)
         cls_name = " + ".join(combined_class_names)
-        car_names = " + ".join(car_names_list)
+        if len(car_names_list) <= 3:
+            car_names = " + ".join(car_names_list)
+        else:
+            car_names = f"{cls_name} ({len(car_names_list)} cars)"
         mod_id = ",".join(mod_ids) if mod_ids else None
-        is_mod_race = len(mod_ids) > 0
     
-        # Filter tracks based on class type
+        # Filter tracks based on class type (keep RALLY and BUGGY eligible for Rally tracks)
         possible_tracks = VALID_TRACKS
         
         # If any selected class requires tarmac or is a big class, restrict tracks
-        requires_tarmac = any(c in TARMAC_ONLY_CLASSES for c in combined_class_names) or is_mod_race
+        requires_tarmac = any(c in TARMAC_ONLY_CLASSES for c in combined_class_names)
         is_big = any(c in BIG_CLASSES for c in combined_class_names)
         
         if requires_tarmac:
@@ -1500,7 +1610,12 @@ def generate_balanced_config(allow_mods: Optional[bool] = None, allow_standard: 
          if override_cars or _depth >= 5:
              pass 
          else:
-             return generate_balanced_config(allow_mods=allow_mods, allow_standard=allow_standard, _depth=_depth + 1)
+             return generate_balanced_config(
+                 allow_mods=allow_mods,
+                 allow_standard=allow_standard,
+                 forced_category=forced_category,
+                 _depth=_depth + 1
+             )
              
     # Resolve car names (Optional, for display)
     if override_cars:
@@ -1530,9 +1645,9 @@ def generate_random_voting_options() -> List[Dict]:
         key = (config["track"], config["cars"], config.get("mod_id") or "")
         if key in used: continue
         used.add(key)
-        options.append({"name": config["name"], "track": config["track"], "cars": config["cars"], "mod_id": config.get("mod_id")})
+        options.append({"name": config["name"], "track": config["track"], "cars": config["cars"], "mod_id": config.get("mod_id"), "class": config.get("class")})
     return options
-def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = None, allow_standard: bool = True, config: Dict = None):
+def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = None, allow_standard: bool = True, config: Dict = None, forced_category: Optional[str] = None):
     with STATE.lock:
         if getattr(STATE, 'track_change_in_progress', False):
             logging.info("Ignored set_random_configuration: already in progress.")
@@ -1552,7 +1667,7 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     time.sleep(1.0)
     
     if config is None:
-        config = generate_balanced_config(allow_mods=allow_mods, allow_standard=allow_standard)
+        config = generate_balanced_config(allow_mods=allow_mods, allow_standard=allow_standard, forced_category=forced_category)
     logging.info(f"{source.upper()} -> Config: {config['name']}")
     
     # 2. Apply New Config
@@ -1604,13 +1719,12 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     time.sleep(10.0)
     
     # --- Logic: Determine Class & Safe Weather ---
-    NO_LIGHTS_CLASSES = ["MRT", "FBM", "FOX", "FO8", "BF1"]
+    NO_LIGHTS_CLASSES = ["MRT", "FBM", "FOX", "FO8", "BF1", "MOD_FORMULA", "MOD_F1", "FORMULA"]
     is_formula = False
     
     # Heuristic: Check if config name or class implies formula
-    # Or check if 'cars' bitmask matches single formula cars? 
-    # For now, rely on config.get('class') if available, or name check
-    if config.get('class') in NO_LIGHTS_CLASSES:
+    cfg_cls_up = str(config.get('class') or '').upper()
+    if any(c in cfg_cls_up for c in NO_LIGHTS_CLASSES):
         is_formula = True
     elif any(c in config['name'].upper() for c in NO_LIGHTS_CLASSES):
          is_formula = True
@@ -1629,7 +1743,7 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     # Set Track & Weather (IS_MST)
     qual_mins = STATE.config.get('qualify_duration', 8)
     race_laps_cfg = STATE.config.get('race_laps', 0)
-    laps = race_laps_cfg if race_laps_cfg > 0 else calculate_laps(config['track'], config['name'], 10)
+    laps = race_laps_cfg if race_laps_cfg > 0 else calculate_laps(config['track'], config.get('class') or config['name'], 10)
     
     # Command: /track [TRACK] [WEATHER] /qual [MINS] /laps [LAPS] /wind [WIND]
     cmd_str = f"/track {config['track']} /weather {r_weather} /qual {qual_mins} /laps {laps} /wind {r_wind}"
@@ -1743,6 +1857,7 @@ def admin_random_command(ucid: int, uname: str, args: list = []):
     # Parse filter args (default to !admin allow_mods setting)
     allow_mods = None
     allow_standard = True
+    forced_category = None
     
     if args:
         sub = args[0].lower()
@@ -1761,13 +1876,27 @@ def admin_random_command(ucid: int, uname: str, args: list = []):
              allow_standard = True
              logging.info(f"ADMIN {uname} !random STANDARD ONLY")
              send_message(f"^3!random: ^2STANDARD CARS ONLY")
+        else:
+             cat = _normalize_category_arg(sub)
+             if not cat:
+                 send_message(f"^3Categories: ^7GTI, TBO, GTR, U17, LRF, GT3, GT4, JGT, MOD_GTR, TOURING, RALLY, MOD_FORMULA, MOD_F1, PROTOTYPE, BIKE, BUGGY, STREET", ucid)
+                 return
+             forced_category = cat
+             is_mod_cat = cat in MOD_CATEGORY_NAMES
+             allow_mods = is_mod_cat
+             allow_standard = not is_mod_cat
+             logging.info(f"ADMIN {uname} !random CATEGORY {cat}")
+             send_message(f"^3!random: ^2{cat}")
 
     with STATE.lock:
         effective_allow_mods = bool(STATE.config.get('allow_mods', True)) if allow_mods is None else allow_mods
     
-    logging.info(f"ADMIN {uname} executed !random filter=[Mods:{effective_allow_mods}, Std:{allow_standard}]")
+    logging.info(f"ADMIN {uname} executed !random filter=[Mods:{effective_allow_mods}, Std:{allow_standard}, Cat:{forced_category}]")
     send_message(get_msg('random_activated', 0, uname=uname))
-    threading.Thread(target=lambda: set_random_configuration("admin", effective_allow_mods, allow_standard), daemon=True).start()
+    threading.Thread(
+        target=lambda: set_random_configuration("admin", effective_allow_mods, allow_standard, forced_category=forced_category),
+        daemon=True
+    ).start()
 
 # --- Utilities ---
 def get_db_connection():
@@ -2114,6 +2243,7 @@ def on_button_click(packet: bytes):
                  elif cmd == "!teams": show_teams(ucid, new_page)
                  elif cmd == "!nations": show_nations(ucid, new_page)
                  elif cmd == "!help": cmd_help(ucid, new_page)
+                 elif cmd == "!admin_categories": show_admin_categories(ucid, new_page)
         return
 
     # Bottom Menu Buttons - IDs 200-206
@@ -2267,19 +2397,23 @@ def on_button_click(packet: bytes):
                         else: show_admin_multiclass(ucid)
 
                     elif state['cmd'] == '!admin_categories':
+                        cur_page = int(state.get('page', 1))
                         with STATE.lock:
-                            allowed = STATE.config.get('allowed_classes', [])
+                            allowed = list(STATE.config.get('allowed_classes', []))
                             
                             if action_id.startswith('toggle_cat_'):
                                 cat = target_data['cat']
                                 if not allowed:
-                                    # If empty, all are allowed. Let's populate it with everything EXCEPT the toggled one
-                                    cats = ['GTI', 'TBO', 'GTR', 'U17', 'LRF', 'UF1', 'FZ5', 'MRT', 'FBM', 'FOX', 'FO8', 'BF1']
-                                    cats.remove(cat)
+                                    # If empty, all are allowed. Populate with everything EXCEPT the toggled one
+                                    cats = list(ALL_CATEGORY_NAMES)
+                                    if cat in cats:
+                                        cats.remove(cat)
                                     STATE.config['allowed_classes'] = cats
                                 else:
                                     if cat in allowed: allowed.remove(cat)
                                     else: allowed.append(cat)
+                                    if set(ALL_CATEGORY_NAMES).issubset(set(allowed)):
+                                        allowed = []
                                     STATE.config['allowed_classes'] = allowed
                             elif action_id == 'allow_all':
                                 STATE.config['allowed_classes'] = [] # Empty means all
@@ -2289,7 +2423,7 @@ def on_button_click(packet: bytes):
                                 sync_config_to_api()
                         
                         if action_id == 'back': show_admin_menu(ucid)
-                        else: show_admin_categories(ucid)
+                        else: show_admin_categories(ucid, cur_page)
             
             elif state['cmd'] == '!badcombo':
                  if col_idx == 2: # REPORT button
@@ -3221,23 +3355,30 @@ def show_admin_multiclass(ucid: int):
     PAGE_STATE[ucid] = {'cmd': '!admin_multiclass', 'rows': actions, 'page': 1, 'total_pages': 1}
     display_table_with_menu(ucid, get_msg('adm_mc_title', ucid), headers, data, "!admin_multiclass")
 
-def show_admin_categories(ucid: int):
-    cats = ['GTI', 'TBO', 'GTR', 'U17', 'LRF', 'UF1', 'FZ5', 'MRT', 'FBM', 'FOX', 'FO8', 'BF1']
+def show_admin_categories(ucid: int, page: int = 1):
+    cats = list(ALL_CATEGORY_NAMES)
+    per_page = 8
+    total_pages = max(1, math.ceil(len(cats) / per_page))
+    page = max(1, min(page, total_pages))
+    start = (page - 1) * per_page
+    slice_cats = cats[start:start + per_page]
+
     allowed = STATE.config.get('allowed_classes', [])
     
     actions = []
-    for c in cats:
+    for c in slice_cats:
         is_on = (not allowed) or (c in allowed)
         status = "^2[ON]" if is_on else "^1[OFF]"
-        actions.append({'id': f'toggle_cat_{c}', 'name': get_msg('adm_cat_toggle', ucid, c=c), 'desc': get_msg('adm_cat_curr', ucid, status=status), 'cat': c})
+        c_label = f"{c} [MOD]" if c in MOD_CATEGORY_NAMES else c
+        actions.append({'id': f'toggle_cat_{c}', 'name': get_msg('adm_cat_toggle', ucid, c=c_label), 'desc': get_msg('adm_cat_curr', ucid, status=status), 'cat': c})
         
     actions.append({'id': 'allow_all', 'name': get_msg('adm_allow_all', ucid), 'desc': get_msg('adm_allow_all_desc', ucid)})
     actions.append({'id': 'back', 'name': get_msg('adm_back', ucid), 'desc': get_msg('adm_back_desc', ucid)})
     
     headers = [get_msg('adm_category', ucid), get_msg('adm_status', ucid), get_msg('adm_toggle', ucid)]
     data = [[f"^3{act['name']}", f"^7{act['desc']}", f"^2[{get_msg('adm_toggle', ucid).upper()}]"] for act in actions]
-    PAGE_STATE[ucid] = {'cmd': '!admin_categories', 'rows': actions, 'page': 1, 'total_pages': 1}
-    display_table_with_menu(ucid, get_msg('adm_cats_title', ucid), headers, data, "!admin_categories")
+    PAGE_STATE[ucid] = {'cmd': '!admin_categories', 'rows': actions, 'page': page, 'total_pages': total_pages}
+    display_table_with_menu(ucid, get_msg('adm_cats_title', ucid), headers, data, "!admin_categories", page, total_pages)
 
 
 def show_teams(ucid: int, page: int = 1):

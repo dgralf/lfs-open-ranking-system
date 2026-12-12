@@ -1,0 +1,2000 @@
+[
+  {
+    "name": "RB4 GT-J CELESTE",
+    "id": "824EA6",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 5,
+    "votes": 29,
+    "staff_pick": false
+  },
+  {
+    "name": "AV-XR 20 GS.E",
+    "id": "D3C806",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.96,
+    "votes": 39,
+    "staff_pick": false
+  },
+  {
+    "name": "FERRA JGT",
+    "id": "882A02",
+    "lfs_class": "Touring car",
+    "category": "JGT",
+    "score": 4.94,
+    "votes": 60,
+    "staff_pick": false
+  },
+  {
+    "name": "AV-XR 20 GR.TURBO",
+    "id": "3EB8BE",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.92,
+    "votes": 49,
+    "staff_pick": false
+  },
+  {
+    "name": "SKODA FELICIA KIT CAR",
+    "id": "9E7FBA",
+    "lfs_class": "Touring car",
+    "category": "RALLY",
+    "score": 4.92,
+    "votes": 78,
+    "staff_pick": true
+  },
+  {
+    "name": "GT-V34 MINE9",
+    "id": "256994",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.9,
+    "votes": 80,
+    "staff_pick": false
+  },
+  {
+    "name": "DORITO LUCY 130R",
+    "id": "BCAF40",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.9,
+    "votes": 49,
+    "staff_pick": false
+  },
+  {
+    "name": "SKODA 110 L RALLYE",
+    "id": "F7BE47",
+    "lfs_class": "Touring car",
+    "category": "RALLY",
+    "score": 4.9,
+    "votes": 55,
+    "staff_pick": false
+  },
+  {
+    "name": "2020 HIRO CCF2 CUP",
+    "id": "2D8D16",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.88,
+    "votes": 25,
+    "staff_pick": false
+  },
+  {
+    "name": "DORITO ASTRO 1000",
+    "id": "E1698A",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.88,
+    "votes": 48,
+    "staff_pick": false
+  },
+  {
+    "name": "VSI-V2000",
+    "id": "99D573",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.88,
+    "votes": 142,
+    "staff_pick": false
+  },
+  {
+    "name": "RB4 SUPERTOURER",
+    "id": "9283E8",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.88,
+    "votes": 51,
+    "staff_pick": false
+  },
+  {
+    "name": "SALIVA C13",
+    "id": "2EAE5D",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 153,
+    "staff_pick": false
+  },
+  {
+    "name": "DORITO JGT",
+    "id": "93B221",
+    "lfs_class": "Touring car",
+    "category": "JGT",
+    "score": 4.86,
+    "votes": 73,
+    "staff_pick": false
+  },
+  {
+    "name": "CAMMERA JGT",
+    "id": "79E657",
+    "lfs_class": "Touring car",
+    "category": "JGT",
+    "score": 4.86,
+    "votes": 102,
+    "staff_pick": false
+  },
+  {
+    "name": "IMPREZZIVE C8",
+    "id": "71E657",
+    "lfs_class": "Touring car",
+    "category": "RALLY",
+    "score": 4.86,
+    "votes": 99,
+    "staff_pick": false
+  },
+  {
+    "name": "RCS V6",
+    "id": "ECC8CB",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.86,
+    "votes": 89,
+    "staff_pick": false
+  },
+  {
+    "name": "DORITO FD7",
+    "id": "B488FE",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 127,
+    "staff_pick": false
+  },
+  {
+    "name": "POSCHER 595",
+    "id": "639383",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.84,
+    "votes": 38,
+    "staff_pick": false
+  },
+  {
+    "name": "ROADSTER JGT",
+    "id": "BE4898",
+    "lfs_class": "Touring car",
+    "category": "JGT",
+    "score": 4.84,
+    "votes": 39,
+    "staff_pick": false
+  },
+  {
+    "name": "TROENO JGT",
+    "id": "E14B31",
+    "lfs_class": "Touring car",
+    "category": "JGT",
+    "score": 4.84,
+    "votes": 57,
+    "staff_pick": false
+  },
+  {
+    "name": "IMPREZZIVE JGT",
+    "id": "511C29",
+    "lfs_class": "Touring car",
+    "category": "JGT",
+    "score": 4.84,
+    "votes": 78,
+    "staff_pick": false
+  },
+  {
+    "name": "FK9_CUP",
+    "id": "71E9A5",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.82,
+    "votes": 79,
+    "staff_pick": false
+  },
+  {
+    "name": "NASSEN GT33 R500",
+    "id": "59885E",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.82,
+    "votes": 81,
+    "staff_pick": false
+  },
+  {
+    "name": "MEMOLUTION 9",
+    "id": "6FBEF8",
+    "lfs_class": "Touring car",
+    "category": "RALLY",
+    "score": 4.82,
+    "votes": 62,
+    "staff_pick": false
+  },
+  {
+    "name": "KINDAI V20",
+    "id": "C2EBCF",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.82,
+    "votes": 84,
+    "staff_pick": false
+  },
+  {
+    "name": "DORITO FD7 SR",
+    "id": "6450B4",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.82,
+    "votes": 73,
+    "staff_pick": false
+  },
+  {
+    "name": "8JFZ SUPERCELESTRAL",
+    "id": "56D573",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.82,
+    "votes": 171,
+    "staff_pick": false
+  },
+  {
+    "name": "SILLY13",
+    "id": "71BCBB",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 45,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V32 SC",
+    "id": "4EA759",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 76,
+    "staff_pick": false
+  },
+  {
+    "name": "2020 HIRO CCF2",
+    "id": "6EAC52",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 68,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V34",
+    "id": "A90406",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 71,
+    "staff_pick": false
+  },
+  {
+    "name": "CAMMERA 730 TURBO",
+    "id": "4B83B7",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.78,
+    "votes": 207,
+    "staff_pick": false
+  },
+  {
+    "name": "MZ-S ROADSTER",
+    "id": "640C27",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.76,
+    "votes": 69,
+    "staff_pick": false
+  },
+  {
+    "name": "SILLY15 DGP",
+    "id": "D289BE",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.76,
+    "votes": 87,
+    "staff_pick": false
+  },
+  {
+    "name": "IMPREZZIVE B2",
+    "id": "2DC3B3",
+    "lfs_class": "Touring car",
+    "category": "RALLY",
+    "score": 4.76,
+    "votes": 130,
+    "staff_pick": false
+  },
+  {
+    "name": "BARSTOW MUSCLE IV",
+    "id": "B92DF2",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.74,
+    "votes": 66,
+    "staff_pick": false
+  },
+  {
+    "name": "EM30 GR-A",
+    "id": "6FB5F5",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.74,
+    "votes": 123,
+    "staff_pick": false
+  },
+  {
+    "name": "DODGO CHAMENGER RST",
+    "id": "BCD8A8",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 87,
+    "staff_pick": false
+  },
+  {
+    "name": "ADDA AR-EIGHT V10",
+    "id": "5587CD",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 136,
+    "staff_pick": false
+  },
+  {
+    "name": "8JFZ VRS-R",
+    "id": "650AC0",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.72,
+    "votes": 85,
+    "staff_pick": false
+  },
+  {
+    "name": "DODGO CHARGOR STR",
+    "id": "97E41E",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 80,
+    "staff_pick": false
+  },
+  {
+    "name": "SALIVA15",
+    "id": "8E9739",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 73,
+    "staff_pick": false
+  },
+  {
+    "name": "EM30",
+    "id": "A2F058",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 120,
+    "staff_pick": false
+  },
+  {
+    "name": "XF TURBO 5",
+    "id": "343381",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.68,
+    "votes": 98,
+    "staff_pick": false
+  },
+  {
+    "name": "8JFZ NAGATA SPEC",
+    "id": "9BF145",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.66,
+    "votes": 71,
+    "staff_pick": false
+  },
+  {
+    "name": "ESPRESSO D",
+    "id": "880DCE",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.66,
+    "votes": 61,
+    "staff_pick": false
+  },
+  {
+    "name": "BLACKBIRD",
+    "id": "B71D1A",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.66,
+    "votes": 164,
+    "staff_pick": false
+  },
+  {
+    "name": "ACOSTA STARLIN",
+    "id": "B9747E",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.66,
+    "votes": 120,
+    "staff_pick": false
+  },
+  {
+    "name": "BACALHAU",
+    "id": "4A1C57",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.64,
+    "votes": 205,
+    "staff_pick": false
+  },
+  {
+    "name": "PANTHER SILHOUETTE RACER",
+    "id": "28FEC4",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.62,
+    "votes": 50,
+    "staff_pick": false
+  },
+  {
+    "name": "XF TURBO 5 RALLYE",
+    "id": "E432E2",
+    "lfs_class": "Touring car",
+    "category": "RALLY",
+    "score": 4.6,
+    "votes": 54,
+    "staff_pick": false
+  },
+  {
+    "name": "FT1SC",
+    "id": "232B17",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.6,
+    "votes": 88,
+    "staff_pick": false
+  },
+  {
+    "name": "FAIK TOPO CUP",
+    "id": "AC0C54",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.58,
+    "votes": 65,
+    "staff_pick": false
+  },
+  {
+    "name": "LAURENT COIL CUP",
+    "id": "DBF12E",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.56,
+    "votes": 53,
+    "staff_pick": false
+  },
+  {
+    "name": "FZ50 GT",
+    "id": "9BFA2C",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.52,
+    "votes": 53,
+    "staff_pick": false
+  },
+  {
+    "name": "IBUSHA SAGA",
+    "id": "C0B610",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.52,
+    "votes": 85,
+    "staff_pick": false
+  },
+  {
+    "name": "BZ30 ROADSTER",
+    "id": "E2AEFA",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.5,
+    "votes": 90,
+    "staff_pick": false
+  },
+  {
+    "name": "SALIVA15 HIBINO SPEC",
+    "id": "63573B",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.48,
+    "votes": 41,
+    "staff_pick": false
+  },
+  {
+    "name": "TALOT SUNS LOMIS",
+    "id": "33C881",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.46,
+    "votes": 85,
+    "staff_pick": false
+  },
+  {
+    "name": "GM_SST_GARLAND",
+    "id": "F15C91",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.38,
+    "votes": 84,
+    "staff_pick": false
+  },
+  {
+    "name": "FXO SUPERTOURER",
+    "id": "D06344",
+    "lfs_class": "Touring car",
+    "category": "TOURING",
+    "score": 4.34,
+    "votes": 57,
+    "staff_pick": false
+  },
+  {
+    "name": "JDX100",
+    "id": "ECD61F",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.34,
+    "votes": 299,
+    "staff_pick": false
+  },
+  {
+    "name": "BZ30 ROADSTER SPORT",
+    "id": "C07C47",
+    "lfs_class": "Touring car",
+    "category": "STREET",
+    "score": 4.26,
+    "votes": 66,
+    "staff_pick": false
+  },
+  {
+    "name": "SOUTH CITY CAB",
+    "id": "CF2E76",
+    "lfs_class": "Saloon car",
+    "category": "OTHER",
+    "score": 5,
+    "votes": 21,
+    "staff_pick": false
+  },
+  {
+    "name": "MITOSHI REVO 5",
+    "id": "92D4A3",
+    "lfs_class": "Saloon car",
+    "category": "RALLY",
+    "score": 4.94,
+    "votes": 78,
+    "staff_pick": false
+  },
+  {
+    "name": "PRODIGY AWD",
+    "id": "5DB446",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.94,
+    "votes": 36,
+    "staff_pick": false
+  },
+  {
+    "name": "XR11 GT 1.6",
+    "id": "40B9A1",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.94,
+    "votes": 92,
+    "staff_pick": false
+  },
+  {
+    "name": "SKODA 110 L",
+    "id": "73C496",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.92,
+    "votes": 53,
+    "staff_pick": false
+  },
+  {
+    "name": "CHORUS ATTENDANZE XT-Z 4R",
+    "id": "A4C485",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.92,
+    "votes": 110,
+    "staff_pick": true
+  },
+  {
+    "name": "SKODA FELICIA",
+    "id": "CB4D20",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.9,
+    "votes": 71,
+    "staff_pick": false
+  },
+  {
+    "name": "SWIRL SPORT 06 CUP",
+    "id": "2670D3",
+    "lfs_class": "Saloon car",
+    "category": "TOURING",
+    "score": 4.9,
+    "votes": 100,
+    "staff_pick": false
+  },
+  {
+    "name": "MERSOLES A63 AGM S",
+    "id": "CA3FD9",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.88,
+    "votes": 63,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V 2600GTX",
+    "id": "9FE8E6",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.88,
+    "votes": 59,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V 2000GTV",
+    "id": "747D71",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.88,
+    "votes": 52,
+    "staff_pick": false
+  },
+  {
+    "name": "SLX180 TYPEX",
+    "id": "35D799",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.88,
+    "votes": 58,
+    "staff_pick": false
+  },
+  {
+    "name": "ROKU TROENO",
+    "id": "440CB0",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.88,
+    "votes": 77,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-S 31",
+    "id": "A050F8",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 30,
+    "staff_pick": false
+  },
+  {
+    "name": "SHAKE R500",
+    "id": "4B6C8C",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 48,
+    "staff_pick": false
+  },
+  {
+    "name": "ADDA R-ATE PERFORMANCE",
+    "id": "5FD999",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 36,
+    "staff_pick": false
+  },
+  {
+    "name": "OVAL STREET STOCK",
+    "id": "E2CFB0",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 31,
+    "staff_pick": false
+  },
+  {
+    "name": "SKODA FERAT VAMPIRE RSR",
+    "id": "1EC9EE",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 23,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA A36 N POWER",
+    "id": "FCBF96",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 115,
+    "staff_pick": false
+  },
+  {
+    "name": "SLX180 DRIFT",
+    "id": "455E15",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 91,
+    "staff_pick": false
+  },
+  {
+    "name": "LEMON FANTOMAS",
+    "id": "E95B8F",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.86,
+    "votes": 69,
+    "staff_pick": false
+  },
+  {
+    "name": "SUBA S1",
+    "id": "D63512",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.84,
+    "votes": 82,
+    "staff_pick": false
+  },
+  {
+    "name": "DIAMOND",
+    "id": "C740CC",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.84,
+    "votes": 46,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA N5 BASCO",
+    "id": "94502C",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.84,
+    "votes": 63,
+    "staff_pick": false
+  },
+  {
+    "name": "CIVIL TS-R",
+    "id": "C3F104",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.84,
+    "votes": 120,
+    "staff_pick": false
+  },
+  {
+    "name": "SLX180",
+    "id": "A0CB3A",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.84,
+    "votes": 70,
+    "staff_pick": false
+  },
+  {
+    "name": "SWIRL SPORT 06 MS",
+    "id": "25B5AD",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.82,
+    "votes": 24,
+    "staff_pick": false
+  },
+  {
+    "name": "POCHETTE 642",
+    "id": "C8683E",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.82,
+    "votes": 41,
+    "staff_pick": false
+  },
+  {
+    "name": "MERSOLES W192E REVO2",
+    "id": "4D06A4",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 75,
+    "staff_pick": false
+  },
+  {
+    "name": "HIMALAYA SIX",
+    "id": "6C0533",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 31,
+    "staff_pick": false
+  },
+  {
+    "name": "PROSTOCK DRAGSTER",
+    "id": "531E25",
+    "lfs_class": "Saloon car",
+    "category": "OTHER",
+    "score": 4.8,
+    "votes": 41,
+    "staff_pick": false
+  },
+  {
+    "name": "VGI-6 SOON",
+    "id": "939084",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 63,
+    "staff_pick": false
+  },
+  {
+    "name": "MZG SEDAN",
+    "id": "702A5D",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 126,
+    "staff_pick": false
+  },
+  {
+    "name": "VGI-6 TEDAVI",
+    "id": "B2E5BF",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.8,
+    "votes": 92,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA A34 N POWER",
+    "id": "C0D120",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.78,
+    "votes": 173,
+    "staff_pick": false
+  },
+  {
+    "name": "TOTOYA SUPER MKIV",
+    "id": "76E5CB",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.78,
+    "votes": 44,
+    "staff_pick": false
+  },
+  {
+    "name": "FK-9",
+    "id": "F5F49D",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.78,
+    "votes": 108,
+    "staff_pick": false
+  },
+  {
+    "name": "BD9115",
+    "id": "3CD90C",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.78,
+    "votes": 64,
+    "staff_pick": false
+  },
+  {
+    "name": "SWIRL SPORT 06",
+    "id": "A6DFB4",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.78,
+    "votes": 182,
+    "staff_pick": true
+  },
+  {
+    "name": "FEND TORUS",
+    "id": "4D8E4C",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.76,
+    "votes": 46,
+    "staff_pick": false
+  },
+  {
+    "name": "BOLO 1.4 TSE",
+    "id": "65CD46",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.74,
+    "votes": 51,
+    "staff_pick": false
+  },
+  {
+    "name": "LARGE COVER-LWB",
+    "id": "4D9A92",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.74,
+    "votes": 45,
+    "staff_pick": false
+  },
+  {
+    "name": "PORCHETE TIGER GTS",
+    "id": "1B3C1B",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.74,
+    "votes": 54,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA N5 BASCO TUNE",
+    "id": "5FD93E",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 113,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA A30 N POWER EVO",
+    "id": "7E6E92",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 86,
+    "staff_pick": false
+  },
+  {
+    "name": "EMKO",
+    "id": "6FCA58",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 47,
+    "staff_pick": false
+  },
+  {
+    "name": "MZG SEDAN 63S",
+    "id": "297FB8",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 75,
+    "staff_pick": false
+  },
+  {
+    "name": "LAND ROAMER",
+    "id": "3D065D",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 43,
+    "staff_pick": false
+  },
+  {
+    "name": "FEND TORUS T",
+    "id": "F88735",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 36,
+    "staff_pick": false
+  },
+  {
+    "name": "VGI-6 SC",
+    "id": "459CE4",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 99,
+    "staff_pick": false
+  },
+  {
+    "name": "LARGE COVER-SWB",
+    "id": "63D22F",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 32,
+    "staff_pick": false
+  },
+  {
+    "name": "UZOVKA",
+    "id": "7AC9E1",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 59,
+    "staff_pick": false
+  },
+  {
+    "name": "N.400S",
+    "id": "2D8F2A",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 122,
+    "staff_pick": false
+  },
+  {
+    "name": "CZR LUXURY SEDAN",
+    "id": "BD69B6",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.7,
+    "votes": 92,
+    "staff_pick": false
+  },
+  {
+    "name": "LEMON DUCKLING",
+    "id": "E74A35",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.68,
+    "votes": 32,
+    "staff_pick": false
+  },
+  {
+    "name": "TOY YODA JT86",
+    "id": "429F4A",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.68,
+    "votes": 92,
+    "staff_pick": false
+  },
+  {
+    "name": "POSCHER CAYNAM 718",
+    "id": "A949F9",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.68,
+    "votes": 75,
+    "staff_pick": false
+  },
+  {
+    "name": "FK-9 WILDSIDE",
+    "id": "F32E12",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.64,
+    "votes": 35,
+    "staff_pick": false
+  },
+  {
+    "name": "PZG COMPACT CITY",
+    "id": "4CE4BE",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.64,
+    "votes": 62,
+    "staff_pick": false
+  },
+  {
+    "name": "DASH 46",
+    "id": "E28E9A",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.62,
+    "votes": 98,
+    "staff_pick": false
+  },
+  {
+    "name": "HARITES",
+    "id": "7B6D17",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.6,
+    "votes": 58,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA N5",
+    "id": "40C83F",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.6,
+    "votes": 122,
+    "staff_pick": false
+  },
+  {
+    "name": "FRAUD WHEELER E2",
+    "id": "5E9E67",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.6,
+    "votes": 56,
+    "staff_pick": false
+  },
+  {
+    "name": "HADRAPLAN",
+    "id": "238F06",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.6,
+    "votes": 174,
+    "staff_pick": false
+  },
+  {
+    "name": "ADDA B6",
+    "id": "81DE81",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.58,
+    "votes": 47,
+    "staff_pick": false
+  },
+  {
+    "name": "ALICE 595",
+    "id": "22F543",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.58,
+    "votes": 56,
+    "staff_pick": false
+  },
+  {
+    "name": "LEMON ADIEU",
+    "id": "3112F6",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.58,
+    "votes": 49,
+    "staff_pick": false
+  },
+  {
+    "name": "PZG COMPACT",
+    "id": "570374",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.58,
+    "votes": 71,
+    "staff_pick": false
+  },
+  {
+    "name": "XM-5 CUP",
+    "id": "2397AF",
+    "lfs_class": "Saloon car",
+    "category": "TOURING",
+    "score": 4.58,
+    "votes": 100,
+    "staff_pick": false
+  },
+  {
+    "name": "FAIK TOPO",
+    "id": "B0B1AC",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.56,
+    "votes": 122,
+    "staff_pick": false
+  },
+  {
+    "name": "PEEPEE50",
+    "id": "D00AEE",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.5,
+    "votes": 42,
+    "staff_pick": false
+  },
+  {
+    "name": "PZG RALLY",
+    "id": "66C0F4",
+    "lfs_class": "Saloon car",
+    "category": "RALLY",
+    "score": 4.5,
+    "votes": 79,
+    "staff_pick": false
+  },
+  {
+    "name": "XF COUPE TURBO",
+    "id": "DC52A5",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.5,
+    "votes": 70,
+    "staff_pick": false
+  },
+  {
+    "name": "SNAIL 1111",
+    "id": "D19B9B",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.5,
+    "votes": 125,
+    "staff_pick": false
+  },
+  {
+    "name": "FZ70 4GTS",
+    "id": "4F25E3",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.48,
+    "votes": 72,
+    "staff_pick": false
+  },
+  {
+    "name": "TT DRAGSTER",
+    "id": "CA7F75",
+    "lfs_class": "Saloon car",
+    "category": "OTHER",
+    "score": 4.46,
+    "votes": 104,
+    "staff_pick": false
+  },
+  {
+    "name": "N.S80",
+    "id": "284E1F",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.46,
+    "votes": 230,
+    "staff_pick": false
+  },
+  {
+    "name": "KORAMA R",
+    "id": "A26EAD",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.42,
+    "votes": 60,
+    "staff_pick": false
+  },
+  {
+    "name": "SHARK C",
+    "id": "CA4379",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.42,
+    "votes": 111,
+    "staff_pick": false
+  },
+  {
+    "name": "UZM 1700",
+    "id": "B67665",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.42,
+    "votes": 159,
+    "staff_pick": false
+  },
+  {
+    "name": "LFSRM LS GTI",
+    "id": "CE7919",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.4,
+    "votes": 64,
+    "staff_pick": false
+  },
+  {
+    "name": "CX WAGON",
+    "id": "B546DB",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.3,
+    "votes": 168,
+    "staff_pick": false
+  },
+  {
+    "name": "UF BEAN",
+    "id": "E90DA5",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.28,
+    "votes": 121,
+    "staff_pick": false
+  },
+  {
+    "name": "LEMON ARA COUPE",
+    "id": "47F488",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.24,
+    "votes": 41,
+    "staff_pick": false
+  },
+  {
+    "name": "UF DIESEL TRUCK",
+    "id": "3965DA",
+    "lfs_class": "Saloon car",
+    "category": "OTHER",
+    "score": 4.24,
+    "votes": 124,
+    "staff_pick": false
+  },
+  {
+    "name": "HADIMRSKA SPORT",
+    "id": "FC0AAB",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 4.2,
+    "votes": 45,
+    "staff_pick": false
+  },
+  {
+    "name": "SCHANCKE T16",
+    "id": "256B6A",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 3.86,
+    "votes": 89,
+    "staff_pick": false
+  },
+  {
+    "name": "UF 1100T",
+    "id": "3DF8EC",
+    "lfs_class": "Saloon car",
+    "category": "STREET",
+    "score": 3.6,
+    "votes": 112,
+    "staff_pick": false
+  },
+  {
+    "name": "XF GIMNY 4X4",
+    "id": "47035D",
+    "lfs_class": "Buggy",
+    "category": "BUGGY",
+    "score": 4.82,
+    "votes": 43,
+    "staff_pick": false
+  },
+  {
+    "name": "FRAUD PRE RUNNER",
+    "id": "10FA3D",
+    "lfs_class": "Buggy",
+    "category": "BUGGY",
+    "score": 4.72,
+    "votes": 58,
+    "staff_pick": false
+  },
+  {
+    "name": "RC MINIS",
+    "id": "56F1FE",
+    "lfs_class": "Buggy",
+    "category": "BUGGY",
+    "score": 4.62,
+    "votes": 144,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA V6",
+    "id": "DBBDA6",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 5,
+    "votes": 44,
+    "staff_pick": false
+  },
+  {
+    "name": "F3000 V8",
+    "id": "BBBB0A",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.88,
+    "votes": 59,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA SKIPPY",
+    "id": "C05BCF",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.86,
+    "votes": 74,
+    "staff_pick": false
+  },
+  {
+    "name": "SUPER GP24",
+    "id": "6A15E2",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.78,
+    "votes": 44,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA CLASSIC 91",
+    "id": "17AB36",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.78,
+    "votes": 43,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA RC11",
+    "id": "CCFEC6",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.74,
+    "votes": 153,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA XR-E",
+    "id": "B7B8DC",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.6,
+    "votes": 146,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA AMERICAS 2019",
+    "id": "C03CA8",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.58,
+    "votes": 48,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA 60",
+    "id": "18CF01",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.54,
+    "votes": 99,
+    "staff_pick": false
+  },
+  {
+    "name": "TYLER 018 1990",
+    "id": "1E796A",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.46,
+    "votes": 69,
+    "staff_pick": true
+  },
+  {
+    "name": "E-CHALLENGER",
+    "id": "FA2989",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.44,
+    "votes": 170,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA GROUNDEFFECT",
+    "id": "428604",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.38,
+    "votes": 186,
+    "staff_pick": false
+  },
+  {
+    "name": "E-CHALLENGER EVO",
+    "id": "74E320",
+    "lfs_class": "Formula",
+    "category": "MOD_FORMULA",
+    "score": 4.24,
+    "votes": 49,
+    "staff_pick": false
+  },
+  {
+    "name": "BVR N1 PROCAR",
+    "id": "DC414A",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.92,
+    "votes": 83,
+    "staff_pick": true
+  },
+  {
+    "name": "PORCHETE 781 BAXTER GTS",
+    "id": "F9ECE5",
+    "lfs_class": "GT",
+    "category": "GT4",
+    "score": 4.86,
+    "votes": 57,
+    "staff_pick": false
+  },
+  {
+    "name": "SPOTTEDKITTEN COUPE",
+    "id": "38A55E",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.86,
+    "votes": 41,
+    "staff_pick": true
+  },
+  {
+    "name": "FEND MUSTING TURBO GR5",
+    "id": "3AC805",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.86,
+    "votes": 61,
+    "staff_pick": false
+  },
+  {
+    "name": "POSCHER CAYNAM 718 GT4",
+    "id": "7EE15F",
+    "lfs_class": "GT",
+    "category": "GT4",
+    "score": 4.86,
+    "votes": 67,
+    "staff_pick": false
+  },
+  {
+    "name": "FUND MUTSAND GT3",
+    "id": "FAC497",
+    "lfs_class": "GT",
+    "category": "GT3",
+    "score": 4.86,
+    "votes": 107,
+    "staff_pick": false
+  },
+  {
+    "name": "RB GTR",
+    "id": "C4CF5C",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.84,
+    "votes": 91,
+    "staff_pick": false
+  },
+  {
+    "name": "PORCHETE 781 BAXTER S",
+    "id": "75E6AC",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.82,
+    "votes": 41,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V34 Z-TUNE",
+    "id": "3812D2",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.82,
+    "votes": 74,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V34 R-TUNE",
+    "id": "1B0701",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.82,
+    "votes": 62,
+    "staff_pick": false
+  },
+  {
+    "name": "PROTECH 92 GT3",
+    "id": "898A50",
+    "lfs_class": "GT",
+    "category": "GT3",
+    "score": 4.82,
+    "votes": 139,
+    "staff_pick": true
+  },
+  {
+    "name": "VELOCE GT",
+    "id": "54ACF0",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.82,
+    "votes": 49,
+    "staff_pick": false
+  },
+  {
+    "name": "PORCHETE 781 SPYDEE GTRS",
+    "id": "263A88",
+    "lfs_class": "GT",
+    "category": "GT4",
+    "score": 4.8,
+    "votes": 33,
+    "staff_pick": false
+  },
+  {
+    "name": "GT-V34 YAMAGATA",
+    "id": "2440B2",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.8,
+    "votes": 87,
+    "staff_pick": false
+  },
+  {
+    "name": "POCHETE 118 GT3",
+    "id": "82B303",
+    "lfs_class": "GT",
+    "category": "GT3",
+    "score": 4.8,
+    "votes": 184,
+    "staff_pick": false
+  },
+  {
+    "name": "LILLIA-X GTR",
+    "id": "6C995F",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.8,
+    "votes": 90,
+    "staff_pick": true
+  },
+  {
+    "name": "N.400S STREET DRIFT",
+    "id": "9ED3FE",
+    "lfs_class": "GT",
+    "category": "STREET",
+    "score": 4.72,
+    "votes": 62,
+    "staff_pick": false
+  },
+  {
+    "name": "NCTAREN N9 GTR",
+    "id": "413BE9",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.68,
+    "votes": 67,
+    "staff_pick": false
+  },
+  {
+    "name": "ARDO G8 GT3 LSM",
+    "id": "F0411E",
+    "lfs_class": "GT",
+    "category": "GT3",
+    "score": 4.68,
+    "votes": 52,
+    "staff_pick": false
+  },
+  {
+    "name": "PORSHELL 539",
+    "id": "C90117",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.66,
+    "votes": 77,
+    "staff_pick": false
+  },
+  {
+    "name": "N.400S GT4",
+    "id": "F1A4EF",
+    "lfs_class": "GT",
+    "category": "GT4",
+    "score": 4.66,
+    "votes": 92,
+    "staff_pick": true
+  },
+  {
+    "name": "VALUTA V8",
+    "id": "B7364B",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.66,
+    "votes": 48,
+    "staff_pick": false
+  },
+  {
+    "name": "XR1 PROCAR",
+    "id": "BB5775",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.66,
+    "votes": 60,
+    "staff_pick": false
+  },
+  {
+    "name": "MECA EVO GT3",
+    "id": "639406",
+    "lfs_class": "GT",
+    "category": "GT3",
+    "score": 4.64,
+    "votes": 73,
+    "staff_pick": true
+  },
+  {
+    "name": "FERA 488 GT3",
+    "id": "172CB8",
+    "lfs_class": "GT",
+    "category": "GT3",
+    "score": 4.64,
+    "votes": 115,
+    "staff_pick": false
+  },
+  {
+    "name": "STOCK CAR 03",
+    "id": "98F5ED",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.64,
+    "votes": 213,
+    "staff_pick": false
+  },
+  {
+    "name": "MUSCLE-GTO",
+    "id": "E15001",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.6,
+    "votes": 36,
+    "staff_pick": false
+  },
+  {
+    "name": "LILLIA-X GT",
+    "id": "ED9619",
+    "lfs_class": "GT",
+    "category": "GT4",
+    "score": 4.6,
+    "votes": 34,
+    "staff_pick": false
+  },
+  {
+    "name": "PZG GTR",
+    "id": "D305BE",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.6,
+    "votes": 63,
+    "staff_pick": false
+  },
+  {
+    "name": "ERESO",
+    "id": "5882E6",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.58,
+    "votes": 66,
+    "staff_pick": false
+  },
+  {
+    "name": "SLI GTR",
+    "id": "E875F4",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.52,
+    "votes": 32,
+    "staff_pick": false
+  },
+  {
+    "name": "MRG V8 GTR",
+    "id": "7C350B",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.52,
+    "votes": 63,
+    "staff_pick": false
+  },
+  {
+    "name": "HIMALAYA 1000T10",
+    "id": "72441B",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.5,
+    "votes": 29,
+    "staff_pick": false
+  },
+  {
+    "name": "RS1 KENJI",
+    "id": "C6CFD9",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.4,
+    "votes": 116,
+    "staff_pick": false
+  },
+  {
+    "name": "CAVALLO 570S",
+    "id": "B0D298",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.2,
+    "votes": 90,
+    "staff_pick": false
+  },
+  {
+    "name": "FORM07",
+    "id": "9A9019",
+    "lfs_class": "GT",
+    "category": "MOD_GTR",
+    "score": 4.16,
+    "votes": 81,
+    "staff_pick": false
+  },
+  {
+    "name": "REAPER X1",
+    "id": "A08E47",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.86,
+    "votes": 212,
+    "staff_pick": false
+  },
+  {
+    "name": "CHIMERA X1",
+    "id": "C5241E",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.78,
+    "votes": 229,
+    "staff_pick": true
+  },
+  {
+    "name": "TURBO REAPER",
+    "id": "1DDDFF",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.7,
+    "votes": 78,
+    "staff_pick": false
+  },
+  {
+    "name": "GHOUL 250RR",
+    "id": "EF6281",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.66,
+    "votes": 84,
+    "staff_pick": false
+  },
+  {
+    "name": "VULCAN 998",
+    "id": "CB3723",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.6,
+    "votes": 128,
+    "staff_pick": false
+  },
+  {
+    "name": "SZK 1300R",
+    "id": "5824EC",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.58,
+    "votes": 90,
+    "staff_pick": false
+  },
+  {
+    "name": "BAVARIA A1000R",
+    "id": "BDAB2E",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.46,
+    "votes": 73,
+    "staff_pick": false
+  },
+  {
+    "name": "HYPERION",
+    "id": "3FCD37",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.42,
+    "votes": 76,
+    "staff_pick": false
+  },
+  {
+    "name": "MOSQUITO - 150CC",
+    "id": "CB5014",
+    "lfs_class": "Bike",
+    "category": "BIKE",
+    "score": 4.22,
+    "votes": 122,
+    "staff_pick": false
+  },
+  {
+    "name": "F67L",
+    "id": "75A6F4",
+    "lfs_class": "Formula 1",
+    "category": "MOD_F1",
+    "score": 4.76,
+    "votes": 53,
+    "staff_pick": false
+  },
+  {
+    "name": "VRC FA 2007 - FERRENZO",
+    "id": "A0D3F9",
+    "lfs_class": "Formula 1",
+    "category": "MOD_F1",
+    "score": 4.58,
+    "votes": 79,
+    "staff_pick": false
+  },
+  {
+    "name": "FORMULA RC6",
+    "id": "850339",
+    "lfs_class": "Formula 1",
+    "category": "MOD_F1",
+    "score": 4.52,
+    "votes": 104,
+    "staff_pick": false
+  },
+  {
+    "name": "MRT1000",
+    "id": "5F79B4",
+    "lfs_class": "Formula SAE",
+    "category": "MOD_FORMULA",
+    "score": 4.02,
+    "votes": 124,
+    "staff_pick": false
+  },
+  {
+    "name": "RADIX P6",
+    "id": "1BCF4F",
+    "lfs_class": "Prototype",
+    "category": "PROTOTYPE",
+    "score": 4.88,
+    "votes": 107,
+    "staff_pick": true
+  },
+  {
+    "name": "FERRENZI 62-12",
+    "id": "42392A",
+    "lfs_class": "Prototype",
+    "category": "PROTOTYPE",
+    "score": 4.82,
+    "votes": 37,
+    "staff_pick": true
+  },
+  {
+    "name": "PROTOTYPE 2",
+    "id": "8A8457",
+    "lfs_class": "Prototype",
+    "category": "PROTOTYPE",
+    "score": 4.74,
+    "votes": 211,
+    "staff_pick": true
+  },
+  {
+    "name": "WESSEX R74SP",
+    "id": "23724E",
+    "lfs_class": "Prototype",
+    "category": "PROTOTYPE",
+    "score": 4.68,
+    "votes": 57,
+    "staff_pick": true
+  },
+  {
+    "name": "WESSEX R69SP",
+    "id": "CFAD05",
+    "lfs_class": "Prototype",
+    "category": "PROTOTYPE",
+    "score": 4.34,
+    "votes": 91,
+    "staff_pick": false
+  }
+]
