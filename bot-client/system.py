@@ -80,6 +80,7 @@ class GlobalState:
         # --- Configuration & Filters ---
         self.current_allowed_cars: int = 0
         self.previous_allowed_cars: int = 0
+        self.previous_mod_id: Optional[str] = None
         self.allowed_cars_filter: Optional[int] = None 
         self.server_name: str = "lfsrank.com"
         self.config: Dict[str, bool] = { 
@@ -1398,9 +1399,14 @@ BASE_CATEGORIES = [
 ]
 
 # --- Generate balanced configuration ---
-def generate_balanced_config(allow_mods: bool = True, allow_standard: bool = True) -> Dict:
+def generate_balanced_config(allow_mods: Optional[bool] = None, allow_standard: bool = True, _depth: int = 0) -> Dict:
+    if allow_mods is None:
+        with STATE.lock:
+            allow_mods = bool(STATE.config.get('allow_mods', True))
+
     # Check for Admin Override
     override_cars = getattr(STATE, 'allowed_cars_filter', None)
+    mod_id = None
     
     if override_cars:
         # User defined cars
@@ -1485,12 +1491,16 @@ def generate_balanced_config(allow_mods: bool = True, allow_standard: bool = Tru
     
     track = random.choice(possible_tracks)
 
-    if (track == STATE.previous_track and cls_code == STATE.previous_allowed_cars):
+    if (
+        track == STATE.previous_track
+        and cls_code == STATE.previous_allowed_cars
+        and mod_id == getattr(STATE, 'previous_mod_id', None)
+    ):
          # Avoid recursion depth issues if only 1 option exists
-         if override_cars:
+         if override_cars or _depth >= 5:
              pass 
          else:
-             return generate_balanced_config()
+             return generate_balanced_config(allow_mods=allow_mods, allow_standard=allow_standard, _depth=_depth + 1)
              
     # Resolve car names (Optional, for display)
     if override_cars:
@@ -1513,14 +1523,16 @@ def generate_balanced_config(allow_mods: bool = True, allow_standard: bool = Tru
 def generate_random_voting_options() -> List[Dict]:
     options = []
     used = set()
-    while len(options) < 5: # CAMBIO: 5 opciones en lugar de 10
+    attempts = 0
+    while len(options) < 5 and attempts < 40: # CAMBIO: 5 opciones en lugar de 10
+        attempts += 1
         config = generate_balanced_config()
-        key = (config["track"], config["cars"])
+        key = (config["track"], config["cars"], config.get("mod_id") or "")
         if key in used: continue
         used.add(key)
         options.append({"name": config["name"], "track": config["track"], "cars": config["cars"], "mod_id": config.get("mod_id")})
     return options
-def set_random_configuration(source: str = "auto", allow_mods: bool = True, allow_standard: bool = True, config: Dict = None):
+def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = None, allow_standard: bool = True, config: Dict = None):
     with STATE.lock:
         if getattr(STATE, 'track_change_in_progress', False):
             logging.info("Ignored set_random_configuration: already in progress.")
@@ -1712,6 +1724,7 @@ def set_random_configuration(source: str = "auto", allow_mods: bool = True, allo
     with STATE.lock:
         STATE.previous_track = config['track']
         STATE.previous_allowed_cars = config['cars']
+        STATE.previous_mod_id = config.get('mod_id')
         STATE.current_allowed_cars = config['cars']
         STATE.current_config_name = config.get('name', '')
         STATE.consecutive_races = 0 # Reset counter on manual random? Yes.
@@ -1727,24 +1740,34 @@ def admin_random_command(ucid: int, uname: str, args: list = []):
         send_message(get_msg('admin_only', ucid), ucid)
         return
     
-    # Parse filter args
-    allow_mods = True
+    # Parse filter args (default to !admin allow_mods setting)
+    allow_mods = None
     allow_standard = True
     
     if args:
         sub = args[0].lower()
         if sub in ['mods', 'mod']:
+             with STATE.lock:
+                 has_valid_mods = any(m.get('id') for m in STATE.mods)
+             if not has_valid_mods:
+                 send_message("^1No valid mod IDs loaded in mods.json.", ucid)
+                 return
+             allow_mods = True
              allow_standard = False
              logging.info(f"ADMIN {uname} !random MODS ONLY")
              send_message(f"^3!random: ^2MODS ONLY")
         elif sub in ['std', 'standard', 'original', 'ori']:
              allow_mods = False
+             allow_standard = True
              logging.info(f"ADMIN {uname} !random STANDARD ONLY")
              send_message(f"^3!random: ^2STANDARD CARS ONLY")
+
+    with STATE.lock:
+        effective_allow_mods = bool(STATE.config.get('allow_mods', True)) if allow_mods is None else allow_mods
     
-    logging.info(f"ADMIN {uname} executed !random filter=[Mods:{allow_mods}, Std:{allow_standard}]")
+    logging.info(f"ADMIN {uname} executed !random filter=[Mods:{effective_allow_mods}, Std:{allow_standard}]")
     send_message(get_msg('random_activated', 0, uname=uname))
-    threading.Thread(target=lambda: set_random_configuration("admin", allow_mods, allow_standard), daemon=True).start()
+    threading.Thread(target=lambda: set_random_configuration("admin", effective_allow_mods, allow_standard), daemon=True).start()
 
 # --- Utilities ---
 def get_db_connection():
