@@ -756,7 +756,29 @@ TRANSLATIONS = {
         'topwins_header_wins': "^3Victorias",
         'stats_not_found': "^1No se encontraron estadisticas.",
         'qual_results_title': "^3--- RESULTADOS DE CLASIFICACION ---",
-        'qual_no_times': "^7(No times recorded)",
+        'qual_no_times': "^7(Sin tiempos registrados)",
+        'btn_accept': "Aceptar",
+        'btn_decline': "Rechazar",
+        'btn_promote': "Ascender",
+        'err_arg_missing': "^1Falta un argumento.",
+        'err_no_admin': "^1Solo administradores pueden usar este comando.",
+        'err_no_mods': "^1No hay mods configurados.",
+        'err_no_mods_id': "^1Hay mods configurados pero sin ID.",
+        'qual_start_msg_header': "^3Iniciando sesion de clasificacion...",
+        'pre_race_start_msg': "^3Clasificacion finalizada. La carrera empieza en ^2{sec}s ^3(prepara setup/combustible).",
+        'pre_race_first_join_msg': "^2Piloto en pista! ^3La carrera empieza en ^2{sec}s^3...",
+        'pre_race_tick_msg': "^3Carrera en ^2{sec}s^3...",
+        'pre_race_go_msg': "^2Iniciando carrera ahora!",
+        'pre_race_pending_msg': "^3Sin pilotos en pista. La carrera empezara en cuanto alguien salga a pista.",
+        'adm_max_races_add': "^3Max Carreras +1",
+        'adm_max_races_sub': "^3Max Carreras -1",
+        'adm_pre_race_add': "^3Espera Carrera +5s",
+        'adm_pre_race_sub': "^3Espera Carrera -5s",
+        'adm_current_val': "Actual: {val}",
+        'cmd_setraces_usage': "^1Uso: !setraces <numero>",
+        'cmd_setraces_set': "^2Max carreras cambiado a: ^3{num}",
+        'cmd_prerace_usage': "^1Uso: !prerace <0-120> (segundos entre cali y carrera)",
+        'cmd_prerace_set': "^2Espera antes de carrera fijada en: ^3{sec}s",
     },
     'en': {
         'welcome_base': "^7Welcome ^3{uname}^7! Use ^2!help^7 for commands.",
@@ -1072,6 +1094,28 @@ TRANSLATIONS = {
         'stats_not_found': "^1Stats not found.",
         'qual_results_title': "^3--- QUALIFICATION RESULTS ---",
         'qual_no_times': "^7(No times recorded)",
+        'btn_accept': "Accept",
+        'btn_decline': "Decline",
+        'btn_promote': "Promote",
+        'err_arg_missing': "^1Missing argument.",
+        'err_no_admin': "^1Only administrators can use this command.",
+        'err_no_mods': "^1No mods configured.",
+        'err_no_mods_id': "^1Mods configured but no IDs set.",
+        'qual_start_msg_header': "^3Starting qualification session...",
+        'pre_race_start_msg': "^3Qualification finished. Race starts in ^2{sec}s ^3(check setup/fuel).",
+        'pre_race_first_join_msg': "^2Driver on track! ^3Race starts in ^2{sec}s^3...",
+        'pre_race_tick_msg': "^3Race starting in ^2{sec}s^3...",
+        'pre_race_go_msg': "^2Starting race now!",
+        'pre_race_pending_msg': "^3No drivers on track. Race will start automatically when someone joins track.",
+        'adm_max_races_add': "^3Max Races +1",
+        'adm_max_races_sub': "^3Max Races -1",
+        'adm_pre_race_add': "^3Pre-Race Delay +5s",
+        'adm_pre_race_sub': "^3Pre-Race Delay -5s",
+        'adm_current_val': "Current: {val}",
+        'cmd_setraces_usage': "^1Usage: !setraces <number>",
+        'cmd_setraces_set': "^2Max races set to: ^3{num}",
+        'cmd_prerace_usage': "^1Usage: !prerace <0-120> (seconds between qual and race)",
+        'cmd_prerace_set': "^2Pre-race delay set to: ^3{sec}s",
     },
 }
 
@@ -2126,6 +2170,12 @@ def on_button_click(packet: bytes):
                         elif action_id == 'max_races_sub':
                             update_server_config('max_races', max(0, int(STATE.config.get('max_races', 5)) - 1))
                             show_admin_control(ucid)
+                        elif action_id == 'pre_race_add':
+                            update_server_config('pre_race_delay', min(120, _get_pre_race_delay() + 5))
+                            show_admin_control(ucid)
+                        elif action_id == 'pre_race_sub':
+                            update_server_config('pre_race_delay', max(0, _get_pre_race_delay() - 5))
+                            show_admin_control(ucid)
                         elif action_id == 'back': show_admin_menu(ucid)
 
                     elif state['cmd'] == '!admin_rotation':
@@ -3058,13 +3108,16 @@ def show_admin_menu(ucid: int):
 
 def show_admin_control(ucid: int):
     max_races = int(STATE.config.get('max_races', 5))
+    pre_race = _get_pre_race_delay()
     actions = [
         {'id': 'start', 'name': get_msg('adm_start', ucid), 'desc': get_msg('adm_start_desc', ucid)},
         {'id': 'restart', 'name': get_msg('adm_restart', ucid), 'desc': get_msg('adm_restart_desc', ucid)},
         {'id': 'end', 'name': get_msg('adm_end', ucid), 'desc': get_msg('adm_end_desc', ucid)},
         {'id': 'force_vote', 'name': get_msg('adm_force_vote', ucid), 'desc': get_msg('adm_force_vote_desc', ucid)},
-        {'id': 'max_races_add', 'name': "^3Max Races +1", 'desc': f"Actual: {max_races}"},
-        {'id': 'max_races_sub', 'name': "^3Max Races -1", 'desc': f"Actual: {max_races}"},
+        {'id': 'max_races_add', 'name': get_msg('adm_max_races_add', ucid), 'desc': get_msg('adm_current_val', ucid, val=max_races)},
+        {'id': 'max_races_sub', 'name': get_msg('adm_max_races_sub', ucid), 'desc': get_msg('adm_current_val', ucid, val=max_races)},
+        {'id': 'pre_race_add', 'name': get_msg('adm_pre_race_add', ucid), 'desc': get_msg('adm_current_val', ucid, val=f"{pre_race}s")},
+        {'id': 'pre_race_sub', 'name': get_msg('adm_pre_race_sub', ucid), 'desc': get_msg('adm_current_val', ucid, val=f"{pre_race}s")},
         {'id': 'back', 'name': get_msg('adm_back', ucid), 'desc': get_msg('adm_back_desc', ucid)},
     ]
     headers = [get_msg('adm_action', ucid), get_msg('cmd_desc', ucid), get_msg('adm_run', ucid)]
@@ -3479,6 +3532,7 @@ def on_player_join(packet: bytes):
     # clean_string might effectively be done by decode in expand_mod_id
     
     triggered_pending_start = False
+    pending_race_token = None
     with STATE.lock:
         if ucid in STATE.current_race['players']:
             player_state = STATE.current_race['players'][ucid]
@@ -3495,20 +3549,15 @@ def on_player_join(packet: bytes):
                 if cur_status in ('qualifying', 'qualifying_overtime'):
                     STATE.current_race['last_qual_activity'] = time.time()
                 elif cur_status == 'qualifying_pending_start':
-                    STATE.current_race['status'] = 'qualifying_starting'
+                    STATE.current_race['status'] = 'pre_race_countdown'
+                    pending_race_token = STATE.current_race.get('race_token')
                     triggered_pending_start = True
 
     if triggered_pending_start:
-        logging.info("First player joined track after empty qualifying. Starting race automatically.")
+        logging.info("First player joined track after empty qualifying. Starting pre-race countdown.")
         def _delayed_pending_start():
-            time.sleep(1.5)
-            send_message("/restart")
-            time.sleep(4.0)
-            with STATE.lock:
-                still_starting = (STATE.current_race.get('status') == 'qualifying_starting' and _count_on_track_players() > 0)
-            if still_starting:
-                logging.info("Pending-start fallback: sending /start.")
-                send_message("/start")
+            time.sleep(1.0)
+            _run_pre_race_countdown(pending_race_token, first_join=True)
         threading.Thread(target=_delayed_pending_start, daemon=True).start()
 
 def on_car_select(packet: bytes):
@@ -3699,11 +3748,21 @@ def on_message(packet: bytes):
     elif cmd == "!setraces":
         if is_admin(uname, ucid):
             if not args or not args[0].isdigit():
-                send_message("^1Uso: !setraces <numero>", ucid)
+                send_message(get_msg('cmd_setraces_usage', ucid), ucid)
             else:
                 num = int(args[0])
                 update_server_config('max_races', num)
-                send_message(f"^2Max races set to: ^3{num}", ucid)
+                send_message(get_msg('cmd_setraces_set', ucid, num=num), ucid)
+        else:
+            send_message(get_msg('err_no_admin', ucid), ucid)
+    elif cmd == "!prerace":
+        if is_admin(uname, ucid):
+            if not args or not args[0].isdigit() or int(args[0]) > 120:
+                send_message(get_msg('cmd_prerace_usage', ucid), ucid)
+            else:
+                secs = int(args[0])
+                update_server_config('pre_race_delay', secs)
+                send_message(get_msg('cmd_prerace_set', ucid, sec=secs), ucid)
         else:
             send_message(get_msg('err_no_admin', ucid), ucid)
     elif cmd == "!setcars":
@@ -3900,8 +3959,9 @@ def on_state(packet: bytes):
 
             old_status = STATE.current_race.get('status', 'idle')
 
-            if race_in_prog == 2 and old_status not in ['qualifying', 'qualifying_overtime', 'qualifying_pending_start', 'qualifying_starting']:
+            if race_in_prog == 2 and old_status not in ['qualifying', 'qualifying_overtime', 'pre_race_countdown', 'qualifying_pending_start', 'qualifying_starting']:
                 STATE.current_race['status'] = 'qualifying'
+                STATE.current_race['pre_race_end_ts'] = 0
                 recover_token = STATE.current_race.get('race_token') or time.time()
                 STATE.current_race['race_token'] = recover_token
                 STATE.current_race['last_qual_activity'] = time.time()
@@ -3916,9 +3976,10 @@ def on_state(packet: bytes):
                 STATE.qual_timer.daemon = True
                 STATE.qual_timer.start()
                 need_recover = True
-            elif race_in_prog == 1 and old_status in ['qualifying', 'qualifying_overtime', 'qualifying_pending_start', 'qualifying_starting']:
+            elif race_in_prog == 1 and old_status in ['qualifying', 'qualifying_overtime', 'pre_race_countdown', 'qualifying_pending_start', 'qualifying_starting']:
                 STATE.current_race['status'] = 'racing'
                 STATE.current_race['qual_end_ts'] = 0
+                STATE.current_race['pre_race_end_ts'] = 0
                 if STATE.qual_timer:
                     STATE.qual_timer.cancel()
                     STATE.qual_timer = None
@@ -4037,8 +4098,8 @@ def monitor_qual_emptiness(race_token):
             if STATE.current_race.get('race_token') != race_token:
                 return
 
-            # If race started or already pending/starting, stop the qual monitor
-            if STATE.current_race.get('status') in ('racing', 'qualifying_pending_start', 'qualifying_starting'):
+            # If race started or already pending/starting/countdown, stop the qual monitor
+            if STATE.current_race.get('status') in ('racing', 'pre_race_countdown', 'qualifying_pending_start', 'qualifying_starting'):
                 return
 
             # Calculate active players (having a valid PLID means on track)
@@ -4136,33 +4197,85 @@ def _count_on_track_players() -> int:
         return sum(1 for p in STATE.current_race['players'].values() if p.get('plid') is not None)
 
 
-def force_race_start_now():
-    """Start the race cleanly: if 0 cars are on track, drop qual via /qual 0 and auto-start when someone joins."""
+def _get_pre_race_delay() -> int:
     with STATE.lock:
-        on_track = _count_on_track_players()
-        if on_track == 0:
-            STATE.current_race['status'] = 'qualifying_pending_start'
-        else:
-            STATE.current_race['status'] = 'qualifying_starting'
+        try:
+            val = int(STATE.config.get('pre_race_delay', 15))
+        except Exception:
+            val = 15
+    return max(0, min(120, val))
 
-    if on_track == 0:
-        logging.info("Qual finished/idle with 0 players on track. Sending /qual 0 and waiting for first player to join track.")
-        send_message("/qual 0")
-        return
 
-    broadcast_localized("qual_finished_restart")
-    time.sleep(1)
+def _run_pre_race_countdown(race_token: Any, first_join: bool = False):
+    delay = _get_pre_race_delay()
+    if delay > 0:
+        end_ts = int(time.time() + delay)
+        with STATE.lock:
+            if STATE.current_race.get('race_token') != race_token or STATE.current_race.get('status') == 'racing':
+                return
+            STATE.current_race['status'] = 'pre_race_countdown'
+            STATE.current_race['pre_race_end_ts'] = end_ts
+        broadcast_localized("pre_race_first_join_msg" if first_join else "pre_race_start_msg", sec=delay)
+        while True:
+            time.sleep(1.0)
+            with STATE.lock:
+                if STATE.current_race.get('race_token') != race_token or STATE.current_race.get('status') != 'pre_race_countdown':
+                    return
+                rem = max(0, end_ts - int(time.time()))
+            if rem <= 0:
+                break
+            if rem in (30, 15, 10, 5, 3, 2, 1) and rem < delay:
+                broadcast_localized("pre_race_tick_msg", sec=rem)
+
+    with STATE.lock:
+        if STATE.current_race.get('race_token') != race_token or STATE.current_race.get('status') == 'racing':
+            return
+        STATE.current_race['status'] = 'qualifying_starting'
+        STATE.current_race['pre_race_end_ts'] = 0
+
+    if delay > 0 or first_join:
+        broadcast_localized("pre_race_go_msg")
+    else:
+        broadcast_localized("qual_finished_restart")
+    time.sleep(0.5)
     send_message("/restart")
 
     def _start_watchdog():
         time.sleep(4.0)
         with STATE.lock:
-            still_waiting = (STATE.current_race.get('status') == 'qualifying_starting' and _count_on_track_players() > 0)
+            still_waiting = (
+                STATE.current_race.get('race_token') == race_token
+                and STATE.current_race.get('status') == 'qualifying_starting'
+                and _count_on_track_players() > 0
+            )
         if still_waiting:
             logging.info("Race-start watchdog: still not racing after /restart, sending /start.")
             send_message("/start")
 
     threading.Thread(target=_start_watchdog, daemon=True).start()
+
+
+def force_race_start_now():
+    """Start the race cleanly with configurable pre-race countdown (or wait for first driver if 0 on track)."""
+    with STATE.lock:
+        cur_status = STATE.current_race.get('status')
+        if cur_status in ('pre_race_countdown', 'qualifying_starting'):
+            return
+        race_token = STATE.current_race.get('race_token')
+        on_track = _count_on_track_players()
+        if on_track == 0:
+            STATE.current_race['status'] = 'qualifying_pending_start'
+            STATE.current_race['pre_race_end_ts'] = 0
+        else:
+            STATE.current_race['status'] = 'pre_race_countdown'
+
+    if on_track == 0:
+        logging.info("Qual finished/idle with 0 players on track. Sending /qual 0 and waiting for first player to join track.")
+        send_message("/qual 0")
+        broadcast_localized("pre_race_pending_msg")
+        return
+
+    threading.Thread(target=_run_pre_race_countdown, args=(race_token, False), daemon=True).start()
 
 def end_qualification():
     """Called when qualification timer expires."""
@@ -4225,7 +4338,8 @@ def on_race_start(packet: bytes):
             'started_players': {},
             'race_token': time.time(),
             'qual_mins': int(qual_mins),
-            'qual_end_ts': int(time.time() + int(qual_mins) * 60) if qual_mins > 0 else 0
+            'qual_end_ts': int(time.time() + int(qual_mins) * 60) if qual_mins > 0 else 0,
+            'pre_race_end_ts': 0
         })
         STATE.current_track = track
         for ucid, p in STATE.current_race['players'].items():
@@ -4884,10 +4998,14 @@ def json_save_loop():
         if time.time() - last_api_update > 2 and (ARGS.api_key or getattr(STATE, 'identity', None)):
             try:
                 logging.info(f'Sending API Heartbeat Name: {STATE.server_name}')
+                pre_delay = _get_pre_race_delay()
                 with STATE.lock:
                     cur_status = STATE.current_race.get('status', 'unknown')
+                    now_ep = int(time.time())
                     q_end = int(STATE.current_race.get('qual_end_ts') or 0) if cur_status == 'qualifying' else 0
-                    q_rem = max(0, q_end - int(time.time())) if q_end > 0 else 0
+                    q_rem = max(0, q_end - now_ep) if q_end > 0 else 0
+                    pr_end = int(STATE.current_race.get('pre_race_end_ts') or 0) if cur_status == 'pre_race_countdown' else 0
+                    pr_rem = max(0, pr_end - now_ep) if pr_end > 0 else 0
                     server_info = {
                         'ip': ARGS.host,
                         'port': ARGS.insim_port,
@@ -4898,6 +5016,9 @@ def json_save_loop():
                         'qual_mins': int(STATE.current_race.get('qual_mins', 0) or 0),
                         'qual_end_ts': q_end,
                         'qual_remaining_s': q_rem,
+                        'pre_race_delay': pre_delay,
+                        'pre_race_end_ts': pr_end,
+                        'pre_race_remaining_s': pr_rem,
                         'players': [],
                         'timestamp': time.time()
                     }
