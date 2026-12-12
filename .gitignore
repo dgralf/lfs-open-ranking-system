@@ -32,3 +32,5 @@ insim_bot/
 !README.md
 !bot-client/README.md
 !validator-node/developer_api_guide.md
+!requirements.txt
+!.env.example
