@@ -3029,7 +3029,6 @@ def on_button_click(packet: bytes):
                         elif action_id == 'force_vote':
                             with STATE.lock:
                                  STATE.current_voting_options = generate_random_voting_options()
-                            import threading
                             threading.Thread(target=start_voting, daemon=True).start()
                         elif action_id == 'max_races_add':
                             update_server_config('max_races', int(STATE.config.get('max_races', 5)) + 1)
@@ -3166,7 +3165,6 @@ def on_button_click(packet: bytes):
             if len(STATE.votes) >= len(STATE.current_race['players']):
                 if hasattr(STATE, 'voting_timer') and STATE.voting_timer:
                      STATE.voting_timer.cancel()
-                import threading
                 threading.Thread(target=end_voting, daemon=True).start()
 
 # --- Table Commands ---
@@ -6063,7 +6061,6 @@ def end_voting():
     send_message(get_msg('vote_winner_simple', 0, name=opt['name']))
     
     # Delegate to the robust apply method
-    import threading
     threading.Thread(target=lambda: set_random_configuration(source="voting", config=opt), daemon=True).start()
     
     with STATE.lock: STATE.current_race['status'] = 'waiting_for_ready'
@@ -6284,12 +6281,23 @@ def save_live_data():
 def json_save_loop():
     last_api_update = 0
     last_sched_poll = 0
+    last_banner_refresh = time.time()
     while True:
         save_live_data()
         
         if time.time() - last_sched_poll >= 15 and (ARGS.api_key or getattr(STATE, 'identity', None)):
             last_sched_poll = time.time()
             poll_scheduled_events_tick()
+
+        if time.time() - last_banner_refresh >= 60:
+            last_banner_refresh = time.time()
+            with STATE.lock:
+                spec_ucids = [
+                    u for u, p in STATE.current_race.get('players', {}).items()
+                    if p.get('plid') is None and u not in STATE.banner_dismissed
+                ]
+            for sp_u in spec_ucids:
+                show_spectator_banner(sp_u)
 
         # API Server Status Update (Every 2s for instant toggle)
         if time.time() - last_api_update > 2 and (ARGS.api_key or getattr(STATE, 'identity', None)):
@@ -6595,7 +6603,6 @@ def cmd_vote(ucid: int, args: list):
                         # End early
                         if hasattr(STATE, 'voting_timer') and STATE.voting_timer:
                              STATE.voting_timer.cancel()
-                        import threading
                         threading.Thread(target=end_voting, daemon=True).start()
             else:
                 send_message("^1Invalid option.", ucid)
@@ -6616,7 +6623,6 @@ def cmd_vote(ucid: int, args: list):
     with STATE.lock:
         STATE.current_race['status'] = 'voting'
         STATE.current_voting_options = generate_random_voting_options()
-    import threading
     threading.Thread(target=start_voting, daemon=True).start()
 
 if __name__ == '__main__':
