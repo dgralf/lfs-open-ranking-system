@@ -626,6 +626,10 @@ TRANSLATIONS = {
         'adm_mc_quad': "Quad Class",
         'adm_fixed': "Modo Fijo ({state})",
         'adm_fixed_desc': "ON: Fija exacto. OFF: Aleatorio hasta max",
+        'adm_mc_smart': "Emparejamiento ({state})",
+        'adm_mc_smart_desc': "Coherente: clases compatibles. Libre: mezcla total",
+        'adm_mc_smart_on': "^2COHERENTE",
+        'adm_mc_smart_off': "^3LIBRE",
         'adm_mc_title': "Admin - MULTI-CLASE",
         'adm_cat_toggle': "Cambiar {c}",
         'adm_cat_curr': "Actual: {status}",
@@ -967,6 +971,10 @@ TRANSLATIONS = {
         'adm_mc_quad': "Quad Class",
         'adm_fixed': "Fixed Mode ({state})",
         'adm_fixed_desc': "If ON, exact number is forced. If OFF, random up to max.",
+        'adm_mc_smart': "Class Pairing ({state})",
+        'adm_mc_smart_desc': "Smart: compatible classes. Free: mix any classes",
+        'adm_mc_smart_on': "^2SMART",
+        'adm_mc_smart_off': "^3FREE MIX",
         'adm_mc_title': "Admin - MULTI-CLASS",
         'adm_cat_toggle': "Toggle {c}",
         'adm_cat_curr': "Current: {status}",
@@ -1267,12 +1275,12 @@ TRACK_LENGTHS = {
 
 # Est Avg Speed in KM/H (Conservative estimates)
 CLASS_SPEEDS = {
-    "UF1": 105, "XFG": 130, "XRG": 130, "XFG + XRG": 130,
-    "RB4": 150, "FXO": 160, "XRT": 160, "LX4": 150, "LX6": 160,
+    "UF1": 105, "XFG": 130, "XRG": 130, "XFG + XRG": 130, "GTI": 130,
+    "RB4": 150, "FXO": 160, "XRT": 160, "TBO": 158, "LX4": 150, "LX6": 160, "LRF": 158,
     "RAC": 165, "FZ5": 170, "RAC + FZ5": 168,
     "MRT": 110, "FBM": 170, "FOX": 180,
-    "XFR": 190, "UFR": 190, "UFR + XFR": 190,
-    "FXR": 195, "XRR": 195, "FZR": 195, "GTR Mix": 195,
+    "XFR": 190, "UFR": 190, "UFR + XFR": 190, "U17": 190,
+    "FXR": 195, "XRR": 195, "FZR": 195, "GTR": 195, "GTR Mix": 195,
     "FO8": 220, "BF1": 250,
     "GT3": 195, "GT4": 180, "MOD_GTR": 190, "JGT": 195,
     "TOURING": 165, "RALLY": 140, "MOD_FORMULA": 205, "MOD_F1": 245,
@@ -1372,12 +1380,15 @@ def calculate_laps(track: str, class_name: str, duration_min: int = 10, avg_w_pe
         if conn: conn.close()
 
     length_km = max(0.4, float(TRACK_LENGTHS.get(base_track, TRACK_LENGTHS.get(track, 3.0)) or 3.0))
-    speed_kmh = CLASS_SPEEDS.get(class_name, 150)
+    cls_tokens = [tok.strip().upper() for tok in str(class_name or "").split("+") if tok.strip()]
+    token_speeds = [CLASS_SPEEDS[tok] for tok in cls_tokens if tok in CLASS_SPEEDS]
+    speed_kmh = max(token_speeds) if token_speeds else CLASS_SPEEDS.get(class_name, 150)
     if avg_w_per_kg is not None and float(avg_w_per_kg) > 0:
         wpkg_speed = max(90, min(250, int(68 + 5.6 * math.sqrt(max(10.0, float(avg_w_per_kg))))))
-        cls_tokens = [tok.strip().upper() for tok in str(class_name or "").split("+") if tok.strip()]
         aero_classes = {"GT3", "GT4", "JGT", "PROTOTYPE", "MOD_F1"}
-        if any(tok in aero_classes for tok in cls_tokens):
+        if len(cls_tokens) > 1:
+            speed_kmh = max(speed_kmh, wpkg_speed)
+        elif any(tok in aero_classes for tok in cls_tokens):
             speed_kmh = max(wpkg_speed, speed_kmh)
         elif "BIKE" in cls_tokens:
             speed_kmh = min(210, wpkg_speed)
@@ -1567,6 +1578,102 @@ def _build_mod_category_pool(allowed_classes: List[str], ignore_filter: bool = F
         })
     return pool
 
+SMART_MULTICLASS_GROUPS = [
+    ["PROTOTYPE", "GT3", "GT4", "JGT"],
+    ["PROTOTYPE", "GT3", "GTR", "U17"],
+    ["GT3", "GT4", "MOD_GTR", "TOURING"],
+    ["JGT", "GT3", "GT4", "MOD_GTR"],
+    ["GTR", "U17", "TBO", "GTI"],
+    ["TOURING", "STREET", "TBO", "GTI"],
+    ["MOD_GTR", "FZ5", "LRF", "TBO"],
+    ["LRF", "FZ5", "TBO", "GTI"],
+    ["TBO", "GTI", "UF1", "STREET"],
+    ["RALLY", "BUGGY", "TBO", "GTI"],
+    ["RALLY", "BUGGY", "LRF", "UF1"],
+    ["MOD_F1", "MOD_FORMULA", "BF1", "FO8"],
+    ["MOD_FORMULA", "FO8", "FOX", "FBM"],
+    ["FOX", "FBM", "MRT"],
+]
+
+def _select_multiclass_categories(chosen_pool: List[Dict], num_to_pick: int, smart_multi: bool) -> List[Dict]:
+    count = max(1, min(num_to_pick, len(chosen_pool)))
+    if count <= 1 or not smart_multi:
+        return random.sample(chosen_pool, count)
+
+    pool_by_name = {c["name"]: c for c in chosen_pool}
+    eligible = []
+    for grp in SMART_MULTICLASS_GROUPS:
+        avail = [pool_by_name[name] for name in grp if name in pool_by_name]
+        if len(avail) >= count:
+            eligible.append(avail)
+
+    if eligible:
+        grp_avail = random.choice(eligible)
+        return random.sample(grp_avail, count)
+
+    return random.sample(chosen_pool, count)
+
+def _collect_classes_with_fair_mod_cap(selected_classes: List[Dict], max_mods: int = 6):
+    cls_code = 0
+    std_car_names = []
+    combined_class_names = []
+    wpkg_values = []
+    mod_buckets = []
+    seen_ids = set()
+
+    for c in selected_classes:
+        cls_code |= c['code']
+        combined_class_names.append(c['name'])
+        if c.get('avg_w_per_kg'):
+            wpkg_values.append(float(c['avg_w_per_kg']))
+
+        m_ids = list(c.get('mod_ids') or ([] if not c.get('mod_id') else [c['mod_id']]))
+        c_names = list(c.get('cars') or [])
+        if m_ids:
+            bucket = []
+            for idx, mid in enumerate(m_ids):
+                if mid in seen_ids:
+                    continue
+                seen_ids.add(mid)
+                mname = c_names[idx] if idx < len(c_names) else mid
+                bucket.append((mid, mname))
+            if bucket:
+                mod_buckets.append(bucket)
+        else:
+            std_car_names.extend(c_names)
+
+    total_mods = sum(len(b) for b in mod_buckets)
+    if total_mods > max_mods and mod_buckets:
+        k = len(mod_buckets)
+        quotas = [min(len(b), max_mods // k) for b in mod_buckets]
+        rem = max_mods - sum(quotas)
+        while rem > 0:
+            spare_idxs = [i for i, b in enumerate(mod_buckets) if quotas[i] < len(b)]
+            if not spare_idxs:
+                break
+            random.shuffle(spare_idxs)
+            progressed = False
+            for i in spare_idxs:
+                if rem <= 0:
+                    break
+                quotas[i] += 1
+                rem -= 1
+                progressed = True
+            if not progressed:
+                break
+        kept_buckets = [
+            b if len(b) <= q else random.sample(b, q)
+            for b, q in zip(mod_buckets, quotas) if q > 0
+        ]
+    else:
+        kept_buckets = mod_buckets
+
+    mod_ids = [mid for b in kept_buckets for mid, _ in b]
+    kept_mod_names = [mname for b in kept_buckets for _, mname in b]
+    car_names_list = std_car_names + kept_mod_names
+    avg_w_per_kg = round(max(wpkg_values), 1) if len(wpkg_values) > 1 else (round(wpkg_values[0], 1) if wpkg_values else None)
+    return cls_code, car_names_list, mod_ids, combined_class_names, avg_w_per_kg
+
 # --- Generate balanced configuration ---
 def generate_balanced_config(
     allow_mods: Optional[bool] = None,
@@ -1597,6 +1704,7 @@ def generate_balanced_config(
         with STATE.lock:
             max_multi = int(STATE.config.get('max_multi_class', 1))
             fixed_multi = bool(STATE.config.get('multi_class_fixed', False))
+            smart_multi = bool(STATE.config.get('multi_class_smart', True))
             allowed_classes = list(STATE.config.get('allowed_classes', []))
         
         forced_norm = _normalize_category_arg(forced_category) if forced_category else None
@@ -1636,39 +1744,20 @@ def generate_balanced_config(
         if not chosen_pool:
             chosen_pool = BASE_CATEGORIES # Fallback
             
-        # 3. Select Multiple Classes
+        # 3. Select Multiple Classes (Smart compatible groups or Free Mix)
         num_to_pick = min(num_classes, len(chosen_pool))
-        selected_classes = random.sample(chosen_pool, max(1, num_to_pick))
+        selected_classes = _select_multiclass_categories(chosen_pool, num_to_pick, smart_multi)
         
-        # 4. Combine them (cap mod_ids at 6 max so /mods=... stays under 63-byte IS_MST limit)
-        cls_code = 0
-        car_names_list = []
-        mod_ids = []
-        combined_class_names = []
-        wpkg_values = []
-        
-        for c in selected_classes:
-            cls_code |= c['code']
-            car_names_list.extend(c['cars'])
-            combined_class_names.append(c['name'])
-            if c.get('avg_w_per_kg'):
-                wpkg_values.append(float(c['avg_w_per_kg']))
-            if c.get('mod_ids'):
-                for mid in c['mod_ids']:
-                    if mid not in mod_ids:
-                        mod_ids.append(mid)
-            elif c.get('mod_id') and c['mod_id'] not in mod_ids:
-                mod_ids.append(c['mod_id'])
-                
-        if len(mod_ids) > 6:
-            mod_ids = random.sample(mod_ids, 6)
+        # 4. Combine them (fairly cap mod_ids at 6 max so /mods=... stays under 63-byte IS_MST limit)
+        cls_code, car_names_list, mod_ids, combined_class_names, avg_w_per_kg = _collect_classes_with_fair_mod_cap(
+            selected_classes, max_mods=6
+        )
         cls_name = " + ".join(combined_class_names)
         if len(car_names_list) <= 3:
             car_names = " + ".join(car_names_list)
         else:
             car_names = f"{cls_name} ({len(car_names_list)} cars)"
         mod_id = ",".join(mod_ids) if mod_ids else None
-        avg_w_per_kg = round(sum(wpkg_values) / len(wpkg_values), 1) if wpkg_values else None
         has_headlights = all(
             c.get("has_headlights", True)
             and (c["name"] not in ("MRT", "FBM", "FOX", "FO8", "BF1", "MOD_FORMULA", "MOD_F1"))
@@ -2504,6 +2593,8 @@ def on_button_click(packet: bytes):
                             elif action_id == 'mc_4': STATE.config['max_multi_class'] = 4
                             elif action_id == 'toggle_fixed':
                                 STATE.config['multi_class_fixed'] = not STATE.config.get('multi_class_fixed', False)
+                            elif action_id == 'toggle_smart':
+                                STATE.config['multi_class_smart'] = not STATE.config.get('multi_class_smart', True)
                             
                             if action_id != 'back':
                                 save_live_data()
@@ -3457,6 +3548,8 @@ def show_admin_multiclass(ucid: int):
     max_mc = int(STATE.config.get('max_multi_class', 1))
     fixed = bool(STATE.config.get('multi_class_fixed', False))
     fixed_str = "^2ON" if fixed else "^1OFF"
+    smart = bool(STATE.config.get('multi_class_smart', True))
+    smart_str = get_msg('adm_mc_smart_on' if smart else 'adm_mc_smart_off', ucid)
     
     actions = [
         {'id': 'mc_1', 'name': get_msg('adm_mc_max', ucid, n=1), 'desc': f"{'^2[ACTIVE]' if max_mc == 1 else ''} {get_msg('adm_mc_single', ucid)}"},
@@ -3464,6 +3557,7 @@ def show_admin_multiclass(ucid: int):
         {'id': 'mc_3', 'name': get_msg('adm_mc_max', ucid, n=3), 'desc': f"{'^2[ACTIVE]' if max_mc == 3 else ''} {get_msg('adm_mc_tri', ucid)}"},
         {'id': 'mc_4', 'name': get_msg('adm_mc_max', ucid, n=4), 'desc': f"{'^2[ACTIVE]' if max_mc == 4 else ''} {get_msg('adm_mc_quad', ucid)}"},
         {'id': 'toggle_fixed', 'name': get_msg('adm_fixed', ucid, state=fixed_str), 'desc': get_msg('adm_fixed_desc', ucid)},
+        {'id': 'toggle_smart', 'name': get_msg('adm_mc_smart', ucid, state=smart_str), 'desc': get_msg('adm_mc_smart_desc', ucid)},
         {'id': 'back', 'name': get_msg('adm_back', ucid), 'desc': get_msg('adm_back_desc', ucid)},
     ]
     headers = [get_msg('adm_action', ucid), get_msg('cmd_desc', ucid), get_msg('adm_select', ucid)]
