@@ -109,6 +109,15 @@ class GlobalState:
         self.qual_temporarily_disabled: bool = False
         self._last_qual_restore_ts: float = 0.0
 
+        # --- Scheduled Events & Championships ---
+        self.active_scheduled_event: Optional[Dict] = None
+        self.upcoming_scheduled_event: Optional[Dict] = None
+        self.scheduled_warned: Dict[int, set] = {}
+        self.scheduled_event_lock_voting: bool = False
+        self.scheduled_temp_pass: bool = False
+        self.qual_pole_uname: Optional[str] = None
+        self.event_elig_cache: TTLCache = TTLCache(maxsize=200, ttl=45)
+
         # --- Mods Data ---
         self.mods: List[Dict] = []
         self.mod_map: Dict[str, str] = {} 
@@ -786,6 +795,13 @@ TRANSLATIONS = {
         'cmd_setraces_set': "^2Max carreras cambiado a: ^3{num}",
         'cmd_prerace_usage': "^1Uso: !prerace <0-120> (segundos entre cali y carrera)",
         'cmd_prerace_set': "^2Espera antes de carrera fijada en: ^3{sec}s",
+        'sched_warn_msg': "^3[EVENTO] ^7{title} ^3empieza en ^2{mins} min^3! ({track})",
+        'sched_start_msg': "^2[EVENTO INICIADO] ^7{title} ^3en ^7{track}^3!",
+        'sched_vote_locked': "^3Votacion bloqueada: hay un evento programado inminente.",
+        'sched_spec_min_elo': "^1Evento restringido: necesitas ELO min {min_elo} (tienes {elo}).",
+        'sched_spec_max_elo': "^1Evento restringido: ELO max permitido {max_elo} (tienes {elo}).",
+        'sched_spec_not_reg': "^1Evento con inscripcion previa obligatoria en lfsrank.com/calendar.php",
+        'sched_finished_msg': "^2[EVENTO FINALIZADO] ^7Resultados de ^3{title} ^7enviados a la web.",
     },
     'en': {
         'welcome_base': "^7Welcome ^3{uname}^7! Use ^2!help^7 for commands.",
@@ -1127,6 +1143,13 @@ TRANSLATIONS = {
         'cmd_setraces_set': "^2Max races set to: ^3{num}",
         'cmd_prerace_usage': "^1Usage: !prerace <0-120> (seconds between qual and race)",
         'cmd_prerace_set': "^2Pre-race delay set to: ^3{sec}s",
+        'sched_warn_msg': "^3[EVENT] ^7{title} ^3starts in ^2{mins} min^3! ({track})",
+        'sched_start_msg': "^2[EVENT STARTED] ^7{title} ^3at ^7{track}^3!",
+        'sched_vote_locked': "^3Voting locked: a scheduled event is starting soon.",
+        'sched_spec_min_elo': "^1Restricted event: minimum ELO {min_elo} required (yours: {elo}).",
+        'sched_spec_max_elo': "^1Restricted event: max ELO {max_elo} allowed (yours: {elo}).",
+        'sched_spec_not_reg': "^1Registration required first at lfsrank.com/calendar.php",
+        'sched_finished_msg': "^2[EVENT COMPLETED] ^7Results for ^3{title} ^7submitted to web.",
     },
 }
 
@@ -1856,6 +1879,13 @@ def generate_random_voting_options() -> List[Dict]:
     return options
 def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = None, allow_standard: bool = True, config: Dict = None, forced_category: Optional[str] = None):
     with STATE.lock:
+        if source != "scheduled" and (
+            getattr(STATE, 'scheduled_event_lock_voting', False)
+            or getattr(STATE, 'active_scheduled_event', None) is not None
+        ):
+            if source in ("empty_server_rotation", "voting", "auto"):
+                logging.info(f"Ignored set_random_configuration({source}): scheduled event imminent or active.")
+                return
         if getattr(STATE, 'track_change_in_progress', False):
             logging.info("Ignored set_random_configuration: already in progress.")
             return
@@ -1938,22 +1968,38 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
         has_headlights = False
     track_has_flood = _track_has_floodlights(config['track'])
 
-    # Randomize Wind (0: None/Low, 1: Low/High, 2: Strong)
-    r_wind = random.randint(0, 2)
-    
-    # Randomize Weather (1: Day, 2: Sunset, 3: Night)
+    # Randomize or use event overrides for Wind (0: None/Low, 1: Low/High, 2: Strong)
+    wind_ov = config.get('wind')
+    if wind_ov is not None and str(wind_ov).strip() in ('0', '1', '2'):
+        r_wind = int(wind_ov)
+    else:
+        r_wind = random.randint(0, 2)
+
+    # Randomize or use event overrides for Weather (1: Day, 2: Sunset, 3: Night)
     allowed_weather = [1, 2] if (not has_headlights and not track_has_flood) else [1, 2, 3]
-    r_weather = random.choice(allowed_weather)
+    weather_ov = config.get('weather')
+    if weather_ov is not None and str(weather_ov).strip() in ('1', '2', '3'):
+        w_req = int(weather_ov)
+        r_weather = w_req if w_req in allowed_weather else 2
+    else:
+        r_weather = random.choice(allowed_weather)
 
     # Set Track & Weather (IS_MST)
-    qual_mins = STATE.config.get('qualify_duration', 8)
-    race_laps_cfg = STATE.config.get('race_laps', 0)
-    laps = race_laps_cfg if race_laps_cfg > 0 else calculate_laps(
-        config['track'],
-        config.get('class') or config['name'],
-        10,
-        avg_w_per_kg=config.get('avg_w_per_kg'),
-    )
+    if config.get('qual_mins') is not None and int(config.get('qual_mins')) >= 0:
+        qual_mins = min(60, int(config.get('qual_mins')))
+    else:
+        qual_mins = STATE.config.get('qualify_duration', 8)
+
+    if config.get('laps') is not None and int(config.get('laps')) > 0:
+        laps = int(config.get('laps'))
+    else:
+        race_laps_cfg = STATE.config.get('race_laps', 0)
+        laps = race_laps_cfg if race_laps_cfg > 0 else calculate_laps(
+            config['track'],
+            config.get('class') or config['name'],
+            10,
+            avg_w_per_kg=config.get('avg_w_per_kg'),
+        )
     
     # Command: /track [TRACK] [WEATHER] /qual [MINS] /laps [LAPS] /wind [WIND]
     cmd_str = f"/track {config['track']} /weather {r_weather} /qual {qual_mins} /laps {laps} /wind {r_wind}"
@@ -1976,20 +2022,48 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     time.sleep(1.5)
     broadcast_localized("track_loaded")
 
-    # --- Random Time (New 0.7G+ Command) ---
-    if not has_headlights and not track_has_flood:
-        valid_hours = list(range(7, 17)) # 07:00 - 16:45 (Daylight only without floodlights)
+    # --- Time (New 0.7G+ Command, supporting scheduled event override) ---
+    time_ov = str(config.get('time_of_day') or '').strip()
+    if time_ov and ':' in time_ov:
+        try:
+            parts = time_ov.split(':', 1)
+            r_hour = max(0, min(23, int(parts[0])))
+            r_min = max(0, min(59, int(parts[1])))
+        except Exception:
+            r_hour, r_min = (14, 0)
+    elif time_ov.isdigit():
+        r_hour = max(0, min(23, int(time_ov)))
+        r_min = 0
     else:
-        valid_hours = list(range(0, 24))
+        if not has_headlights and not track_has_flood:
+            valid_hours = list(range(7, 17)) # 07:00 - 16:45 (Daylight only without floodlights)
+        else:
+            valid_hours = list(range(0, 24))
+        r_hour = random.choice(valid_hours)
+        r_min = random.choice([0, 15, 30, 45])
 
-    r_hour = random.choice(valid_hours)
-    r_min = random.choice([0, 15, 30, 45])
+    if not has_headlights and not track_has_flood and (r_hour >= 17 or r_hour < 7):
+        r_hour, r_min = (14, 0)
     send_message(f"/time set {r_hour:02}:{r_min:02}")
 
-    # Night & Circuit Floodlight Logic
+    # Night & Circuit Floodlight Logic (supporting scheduled event override)
     is_night = (r_hour >= 17 or r_hour < 7)
     lights_label = None
-    if is_night:
+    flood_ov = config.get('floodlights')
+    if isinstance(flood_ov, str):
+        flood_ov_norm = flood_ov.strip().lower()
+    elif isinstance(flood_ov, bool):
+        flood_ov_norm = 'on' if flood_ov else 'off'
+    else:
+        flood_ov_norm = 'auto'
+
+    if flood_ov_norm == 'on':
+        send_message("/flood yes")
+        lights_label = "Flood ON"
+    elif flood_ov_norm == 'off' and (has_headlights or not is_night):
+        send_message("/flood no")
+        lights_label = "Headlights Only" if is_night else None
+    elif is_night:
         if not has_headlights:
             send_message("/flood yes")
             lights_label = "Flood ON"
@@ -2006,7 +2080,8 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
     # Report Config (kept concise to stay within 63-byte IS_MST limit)
     wind_desc = ["Low", "High", "Strong"][r_wind]
     lights_part = f"{lights_label}, " if lights_label else ""
-    msg = f"^3Random: ^7{config['track']} (Time {r_hour:02}:{r_min:02}, {lights_part}Wind {wind_desc})"
+    prefix = "Event" if source == "scheduled" else "Random"
+    msg = f"^3{prefix}: ^7{config['track']} (Time {r_hour:02}:{r_min:02}, {lights_part}Wind {wind_desc})"
     send_message(msg)
 
     time.sleep(0.5)
@@ -2048,6 +2123,282 @@ def set_random_configuration(source: str = "auto", allow_mods: Optional[bool] = 
         STATE.current_config_name = config.get('name', '')
         STATE.consecutive_races = 0 # Reset counter on manual random? Yes.
         STATE.track_change_in_progress = False
+
+
+def _build_config_from_scheduled_event(event: Dict) -> Dict:
+    cfg_raw = event.get('config') or {}
+    if isinstance(cfg_raw, str):
+        try:
+            cfg_raw = json.loads(cfg_raw)
+        except Exception:
+            cfg_raw = {}
+    if not isinstance(cfg_raw, dict):
+        cfg_raw = {}
+
+    CAR_BITMASKS = {
+        'XFG': 1, 'XRG': 2, 'XRT': 4, 'RB4': 8, 'FXO': 16, 'LX4': 32, 'LX6': 64, 'MRT': 128,
+        'UF1': 256, 'RAC': 512, 'FZ5': 1024, 'FOX': 2048, 'XFR': 4096, 'UFR': 8192, 'FO8': 16384,
+        'FXR': 32768, 'XRR': 65536, 'FZR': 131072, 'BF1': 262144, 'FBM': 524288
+    }
+
+    req_cats = cfg_raw.get('categories') or []
+    if isinstance(req_cats, str):
+        req_cats = [s.strip().upper() for s in req_cats.split(',') if s.strip()]
+    else:
+        req_cats = [str(s).strip().upper() for s in req_cats if str(s).strip()]
+
+    custom_cars = cfg_raw.get('custom_cars') or []
+    if isinstance(custom_cars, str):
+        custom_cars = [s.strip().upper() for s in custom_cars.replace('+', ',').split(',') if s.strip()]
+    else:
+        custom_cars = [str(s).strip().upper() for s in custom_cars if str(s).strip()]
+
+    custom_mods = cfg_raw.get('custom_mods') or []
+    if isinstance(custom_mods, str):
+        custom_mods = [s.strip().upper() for s in re.split(r'[,+\s]+', custom_mods) if s.strip()]
+    else:
+        custom_mods = [str(s).strip().upper() for s in custom_mods if str(s).strip()]
+
+    cls_code = 0
+    car_names_list = []
+    mod_ids = []
+    class_tokens = []
+    wpkg_values = []
+    has_headlights = True
+    requires_tarmac = False
+    is_big = False
+
+    if custom_cars or custom_mods:
+        for sc in custom_cars:
+            if sc in CAR_BITMASKS:
+                cls_code |= CAR_BITMASKS[sc]
+                car_names_list.append(sc)
+                if sc in ('MRT', 'FBM', 'FOX', 'FO8', 'BF1'):
+                    has_headlights = False
+                if sc in ('UFR', 'XFR', 'FXR', 'XRR', 'FZR', 'MRT', 'FBM', 'FOX', 'FO8', 'BF1'):
+                    requires_tarmac = True
+                if sc in ('UFR', 'XFR', 'FXR', 'XRR', 'FZR', 'FO8', 'BF1'):
+                    is_big = True
+                class_tokens.append(sc)
+        with STATE.lock:
+            mod_lookup = {str(m.get('id') or '').upper(): m for m in STATE.mods}
+        for mid in custom_mods[:6]:
+            if mid not in mod_ids:
+                mod_ids.append(mid)
+            m = mod_lookup.get(mid, {})
+            car_names_list.append(m.get('name') or mid)
+            if m.get('w_per_kg'):
+                wpkg_values.append(float(m['w_per_kg']))
+            if m and not m.get('has_headlights', True):
+                has_headlights = False
+            if not m or not m.get('dirt_capable', False):
+                requires_tarmac = True
+            if str(m.get('category') or '').upper() in BIG_CLASSES:
+                is_big = True
+        cls_name = " + ".join(class_tokens) if class_tokens else ("Custom Mods" if mod_ids else "Custom")
+    elif req_cats:
+        std_by_name = {c['name']: c for c in BASE_CATEGORIES}
+        mod_by_name = {mc['name']: mc for mc in _build_mod_category_pool([], ignore_filter=True)}
+        selected_classes = []
+        for rc in req_cats:
+            norm = _normalize_category_arg(rc) or rc
+            if norm in std_by_name:
+                selected_classes.append(std_by_name[norm])
+            elif norm in mod_by_name:
+                selected_classes.append(mod_by_name[norm])
+        if not selected_classes:
+            base = generate_balanced_config()
+            base.update({k: cfg_raw[k] for k in ('qual_mins', 'laps', 'time_of_day', 'floodlights', 'weather', 'wind') if k in cfg_raw and cfg_raw[k] != ''})
+            return base
+        cls_code, car_names_list, mod_ids, class_tokens, avg_wpkg = _collect_classes_with_fair_mod_cap(selected_classes, max_mods=6)
+        if avg_wpkg:
+            wpkg_values.append(avg_wpkg)
+        cls_name = " + ".join(class_tokens)
+        has_headlights = all(
+            c.get("has_headlights", True)
+            and (c["name"] not in ("MRT", "FBM", "FOX", "FO8", "BF1", "MOD_FORMULA", "MOD_F1"))
+            for c in selected_classes
+        )
+        requires_tarmac = any(
+            (c["name"] in TARMAC_ONLY_CLASSES)
+            or (c.get("is_mod_cat") and not c.get("dirt_capable", False))
+            for c in selected_classes
+        )
+        is_big = any(c in BIG_CLASSES for c in class_tokens)
+    else:
+        base = generate_balanced_config()
+        ev_track = str(event.get('track') or '').strip().upper()
+        if ev_track and ev_track != 'RANDOM' and ev_track in VALID_TRACKS:
+            base['track'] = ev_track
+            tail = base['name'].split(' - ', 1)[1] if ' - ' in base['name'] else base['name']
+            base['name'] = f"{ev_track} - {tail}"
+        for k in ('qual_mins', 'laps', 'time_of_day', 'floodlights', 'weather', 'wind'):
+            if k in cfg_raw and cfg_raw[k] != '' and cfg_raw[k] is not None:
+                base[k] = cfg_raw[k]
+        return base
+
+    ev_track = str(event.get('track') or '').strip().upper()
+    if ev_track and ev_track != 'RANDOM' and ev_track in VALID_TRACKS:
+        track = ev_track
+    else:
+        possible = list(TARMAC_TRACKS if requires_tarmac else VALID_TRACKS)
+        if is_big:
+            possible = [t for t in possible if t not in SMALL_TRACKS]
+        track = random.choice(possible or VALID_TRACKS)
+
+    mod_id = ",".join(mod_ids) if mod_ids else None
+    if len(car_names_list) <= 3 and car_names_list:
+        car_label = " + ".join(car_names_list)
+    elif car_names_list:
+        car_label = f"{cls_name} ({len(car_names_list)} cars)"
+    else:
+        car_label = cls_name
+
+    out = {
+        "track": track,
+        "cars": cls_code,
+        "name": f"{track} - {car_label}",
+        "class": cls_name,
+        "mod_id": mod_id,
+        "has_headlights": has_headlights,
+        "dirt_capable": not requires_tarmac,
+        "avg_w_per_kg": round(max(wpkg_values), 1) if wpkg_values else None,
+    }
+    for k in ('qual_mins', 'laps', 'time_of_day', 'floodlights', 'weather', 'wind'):
+        if k in cfg_raw and cfg_raw[k] != '' and cfg_raw[k] is not None:
+            out[k] = cfg_raw[k]
+    return out
+
+
+def _enforce_event_eligibility_async(ucid: int, uname: str, event: Dict):
+    try:
+        if not event or not event.get('id') or not uname:
+            return
+        if is_admin(uname, ucid):
+            return
+        if not event.get('enforce_spec', True):
+            return
+        need_check = (
+            int(event.get('min_elo') or 0) > 0
+            or int(event.get('max_elo') or 0) > 0
+            or bool(event.get('registration_required'))
+        )
+        if not need_check:
+            return
+
+        cache_key = f"{event['id']}:{uname.lower()}"
+        res = STATE.event_elig_cache.get(cache_key)
+        if res is None:
+            resp = send_to_api('check_event_eligibility', {'scheduled_race_id': event['id'], 'uname': uname})
+            if resp and isinstance(resp, dict) and resp.get('status') == 'success':
+                res = resp
+                STATE.event_elig_cache[cache_key] = res
+        if not res or res.get('allowed', True):
+            return
+
+        reason = res.get('reason', '')
+        elo = int(res.get('elo') or 1500)
+        min_elo = int(res.get('min_elo') or 0)
+        max_elo = int(res.get('max_elo') or 0)
+        send_message(f"/spec {uname}")
+        if reason == 'not_registered':
+            send_message(get_msg('sched_spec_not_reg', ucid), ucid)
+        elif reason == 'max_elo':
+            send_message(get_msg('sched_spec_max_elo', ucid, max_elo=max_elo, elo=elo), ucid)
+        else:
+            send_message(get_msg('sched_spec_min_elo', ucid, min_elo=min_elo, elo=elo), ucid)
+        logging.info(f"Scheduled event #{event['id']}: forced /spec {uname} (reason={reason}, elo={elo}).")
+    except Exception as e:
+        logging.error(f"Eligibility check error for {uname}: {e}")
+
+
+def apply_scheduled_event(event: Dict):
+    try:
+        ev_id = event.get('id')
+        title = str(event.get('title') or f"Event #{ev_id}")
+        with STATE.lock:
+            if STATE.voting_active:
+                STATE.voting_active = False
+                if STATE.voting_timer:
+                    STATE.voting_timer.cancel()
+                    STATE.voting_timer = None
+            STATE.active_scheduled_event = event
+            STATE.scheduled_event_lock_voting = True
+            STATE.qual_pole_uname = None
+            on_track_now = [
+                (ucid, p.get('uname'))
+                for ucid, p in STATE.current_race['players'].items()
+                if p.get('plid') is not None and p.get('uname')
+            ]
+
+        cfg = _build_config_from_scheduled_event(event)
+        ev_raw_cfg = event.get('config') or {}
+        ev_pass = str(ev_raw_cfg.get('password') or '').strip() if isinstance(ev_raw_cfg, dict) else ''
+        if ev_pass:
+            send_message(f"/pass {ev_pass}")
+            with STATE.lock:
+                STATE.scheduled_temp_pass = True
+
+        broadcast_localized("sched_start_msg", title=title, track=cfg['track'])
+        set_random_configuration(source="scheduled", config=cfg)
+
+        for ucid, u_name in on_track_now:
+            threading.Thread(target=_enforce_event_eligibility_async, args=(ucid, u_name, event), daemon=True).start()
+    except Exception as e:
+        logging.error(f"Failed applying scheduled event: {e}")
+
+
+def poll_scheduled_events_tick():
+    try:
+        if not (ARGS.api_key or getattr(STATE, 'identity', None)):
+            return
+        resp = send_to_api('poll_scheduled_events', {})
+        if not resp or resp.get('status') != 'success':
+            return
+
+        next_ev = resp.get('next_event')
+        due_ev = resp.get('due_event')
+
+        with STATE.lock:
+            STATE.upcoming_scheduled_event = next_ev
+            active_ev = STATE.active_scheduled_event
+            if next_ev:
+                sec_until = int(next_ev.get('seconds_until') or 0)
+                STATE.scheduled_event_lock_voting = (sec_until <= 300) or (active_ev is not None)
+                ev_id = int(next_ev['id'])
+                warned_set = STATE.scheduled_warned.setdefault(ev_id, set())
+                mins_left = math.ceil(sec_until / 60.0) if sec_until > 0 else 0
+                warn_bucket = None
+                for t_min in (1, 2, 5, 15):
+                    if mins_left <= t_min and t_min not in warned_set:
+                        warn_bucket = t_min
+                        break
+                if warn_bucket is not None:
+                    for w_m in (1, 2, 5, 15):
+                        if w_m >= warn_bucket:
+                            warned_set.add(w_m)
+                    ev_title = str(next_ev.get('title') or f"Event #{ev_id}")
+                    ev_track = str(next_ev.get('track') or 'AUTO')
+                else:
+                    ev_title = None
+            else:
+                STATE.scheduled_event_lock_voting = (active_ev is not None)
+                ev_title = None
+                warn_bucket = None
+
+        if next_ev and warn_bucket is not None and ev_title:
+            broadcast_localized("sched_warn_msg", title=ev_title, mins=warn_bucket, track=ev_track)
+
+        if due_ev:
+            with STATE.lock:
+                already_active = (STATE.active_scheduled_event is not None)
+                changing = getattr(STATE, 'track_change_in_progress', False)
+            if not already_active and not changing:
+                claim_resp = send_to_api('start_scheduled_event', {'scheduled_race_id': due_ev['id']})
+                if claim_resp and claim_resp.get('claimed'):
+                    threading.Thread(target=apply_scheduled_event, args=(due_ev,), daemon=True).start()
+    except Exception as e:
+        logging.error(f"poll_scheduled_events_tick error: {e}")
     
     time.sleep(1)
     request_full_state_update()
@@ -3973,6 +4324,15 @@ def on_player_join(packet: bytes):
             # Track Active Players for Qual Skip
             if hasattr(STATE, 'on_track_plids'):
                 STATE.on_track_plids.add(plid)
+            active_sched_ev = getattr(STATE, 'active_scheduled_event', None)
+        else:
+            active_sched_ev = None
+
+    if active_sched_ev and uname:
+        threading.Thread(target=_enforce_event_eligibility_async, args=(ucid, uname, active_sched_ev), daemon=True).start()
+
+    with STATE.lock:
+        if ucid in STATE.current_race['players']:
                 cur_status = STATE.current_race.get('status')
                 if cur_status in ('qualifying', 'qualifying_overtime'):
                     STATE.current_race['last_qual_activity'] = time.time()
@@ -4633,6 +4993,12 @@ def _count_on_track_players() -> int:
 
 def _get_pre_race_delay() -> int:
     with STATE.lock:
+        ev = getattr(STATE, 'active_scheduled_event', None)
+        if ev and isinstance(ev.get('config'), dict) and ev['config'].get('pre_race_delay') is not None:
+            try:
+                return max(0, min(120, int(ev['config']['pre_race_delay'])))
+            except Exception:
+                pass
         try:
             val = int(STATE.config.get('pre_race_delay', 15))
         except Exception:
@@ -4722,6 +5088,14 @@ def force_race_start_now():
         cur_status = STATE.current_race.get('status')
         if cur_status in ('pre_race_countdown', 'qualifying_starting'):
             return
+        qual_best = [
+            (p.get('best_lap', 0), p.get('uname'))
+            for p in STATE.current_race['players'].values()
+            if p.get('best_lap', 0) > 1000 and p.get('uname')
+        ]
+        if qual_best:
+            qual_best.sort(key=lambda x: x[0])
+            STATE.qual_pole_uname = qual_best[0][1]
         race_token = STATE.current_race.get('race_token')
         on_track = _count_on_track_players()
         if on_track == 0:
@@ -5084,14 +5458,21 @@ def process_and_display_results():
             'total_time': res.get('total_time', 0) # Total race time (ms)
         })
 
+    with STATE.lock:
+        active_ev = getattr(STATE, 'active_scheduled_event', None)
+        pole_uname = getattr(STATE, 'qual_pole_uname', None)
+
+    skip_elo = bool(active_ev and not bool(active_ev.get('count_elo', True)))
     payload = {
         'track': STATE.current_track,
-        'server_name': "LFS Elo Bot", # Or get from config
-        'results': api_results
+        'server_name': STATE.server_name or "LFS Elo Bot",
+        'results': api_results,
+        'skip_elo': skip_elo,
     }
     
     logging.info("Sending race results to API...")
     response = send_to_api('process_race_results', payload)
+    submitted_race_id = response.get('race_id') if isinstance(response, dict) else None
     
     if response and response.get('status') == 'success':
         updates = response.get('updates', {})
@@ -5164,9 +5545,43 @@ def process_and_display_results():
              broadcast_localized("elo_change_msg", pos=res['position'], uname=res['uname'], car=car, elo=res.get('new_elo', 1500), change=c_str)
 
     max_races = int(STATE.config.get('max_races', 5))
+    if active_ev:
+        best_fl_ms = None
+        best_fl_uname = None
+        for r in api_results:
+            bl = int(r.get('best_lap') or 0)
+            if bl > 1000 and (best_fl_ms is None or bl < best_fl_ms):
+                best_fl_ms = bl
+                best_fl_uname = r.get('uname')
+        send_to_api('complete_scheduled_event', {
+            'scheduled_race_id': active_ev['id'],
+            'results': api_results,
+            'pole_uname': pole_uname or '',
+            'fastest_lap_uname': best_fl_uname or '',
+            'fastest_lap_ms': best_fl_ms or 0,
+            'race_id': submitted_race_id,
+        })
+        ev_title = str(active_ev.get('title') or f"Event #{active_ev['id']}")
+        broadcast_localized("sched_finished_msg", title=ev_title)
+        with STATE.lock:
+            had_temp_pass = getattr(STATE, 'scheduled_temp_pass', False)
+            STATE.active_scheduled_event = None
+            STATE.scheduled_temp_pass = False
+            STATE.qual_pole_uname = None
+            STATE.scheduled_event_lock_voting = (getattr(STATE, 'upcoming_scheduled_event', None) is not None and int(STATE.upcoming_scheduled_event.get('seconds_until') or 9999) <= 300)
+        if had_temp_pass:
+            send_message("/pass ")
+        STATE.consecutive_races = max_races if max_races > 0 else 1
+
     logging.info(f"Cons. Races: {STATE.consecutive_races} / {max_races if max_races > 0 else 'inf'}")
     if getattr(STATE, 'voting_active', False):
         logging.info("Voting is already active (forced). Not auto-restarting.")
+    elif active_ev:
+        logging.info("Scheduled event finished: transitioning back to normal voting/rotation.")
+        if not getattr(STATE, 'scheduled_event_lock_voting', False):
+            STATE.current_race['status'] = 'voting'
+            STATE.current_voting_options = generate_random_voting_options()
+            threading.Thread(target=start_voting, daemon=True).start()
     elif max_races > 0 and STATE.consecutive_races >= max_races:
         # Race X/Max Finished -> Results shown -> Start Voting
         logging.info(f"Starting Voting (Race {max_races} Finished)")
@@ -5205,6 +5620,9 @@ def update_voting_timer_loop():
         time.sleep(1)
 
 def start_voting():
+    if getattr(STATE, 'scheduled_event_lock_voting', False) or getattr(STATE, 'active_scheduled_event', None) is not None:
+        broadcast_localized("sched_vote_locked")
+        return
     STATE.voting_active = True
     STATE.votes = {}
     send_message(get_msg('vote_started', 0))
@@ -5458,9 +5876,14 @@ def save_live_data():
 
 def json_save_loop():
     last_api_update = 0
+    last_sched_poll = 0
     while True:
         save_live_data()
         
+        if time.time() - last_sched_poll >= 15 and (ARGS.api_key or getattr(STATE, 'identity', None)):
+            last_sched_poll = time.time()
+            poll_scheduled_events_tick()
+
         # API Server Status Update (Every 2s for instant toggle)
         if time.time() - last_api_update > 2 and (ARGS.api_key or getattr(STATE, 'identity', None)):
             try:
