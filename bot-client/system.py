@@ -462,7 +462,7 @@ def resolve_mod_name_from_web(mod_id: str):
 TRANSLATIONS = {
     'es': {
         'welcome_base': "^7Bienvenido ^3{uname}^7! Usa ^2!help^7 para ver comandos.",
-        'welcome_reg': "^7?Nuevo? Escribe ^2!register^7 para guardar tu progreso.",
+        'welcome_reg': "^7Nuevo aqui? Escribe ^2!register^7 para guardar tu progreso.",
         'welcome_status_line': "^3[Servidor] ^7Modo: ^2{mode} ^7| ^6{cfg}",
         'welcome_next_event': "^3[Proximo] ^7{title} ^7({combo}) en ^2{when} ^7| ^2!calendar ^7/ ^2!signup {id}",
         'banner_next_short': "Prox: {title} ({when})",
@@ -2636,8 +2636,8 @@ def create_button(click_id: int, style: int, L: int, T: int, W: int, H: int, tex
     req_i_counter[0] += 1
     if req_i_counter[0] > 255: req_i_counter[0] = 1
     
-    if len(text) > 240: text = text[:237] + "..."
-    text_bytes = text.encode('latin-1')
+    if len(text) > 238: text = text[:235] + "..."
+    text_bytes = text.encode('latin-1', errors='replace')[:239] + b'\x00'
     
     text_len = len(text_bytes)
     padding = (4 - ((12 + text_len) % 4)) % 4
@@ -2781,15 +2781,12 @@ def display_table_with_menu(ucid: int, title: str, headers: List[str], data: Lis
 
 # --- Clear buttons ---
 def clear_table(ucid: int):
-    # Standard IS_BFN (Type 42) SubT 2 (BFN_CLEAR) proved unreliable for ghosts.
-    # We switch to explicitly deleting the range 40-250 using SubT 1 (BFN_DEL_BTN).
-    
-    # We batch these slightly to avoid total socket lockup, but valid packet size (2) is key.
-    for i in range(40, 250):
-        try:
-            # Size=2(8 bytes), Type=42(ISP_BFN), ReqI=0, SubT=1(DEL_BTN), UCID=ucid, ClickID=i...
-            send_packet(struct.pack('<BBBBBBBB', 2, 42, 0, 1, ucid, i, 0, 0))
-        except: pass
+    # IS_BFN SubT=0 (BFN_DEL_BTN) deletes ClickID..ClickMax in a single packet
+    # without clearing buttons < 40 (such as spectator banner ClickIDs 10-11).
+    try:
+        send_packet(struct.pack('<BBBBBBBB', 2, 42, 0, 0, ucid, 40, 239, 0))
+    except Exception:
+        pass
     
     # Clear state tracking
     if ucid in CLOSE_BUTTON_REQ_I: del CLOSE_BUTTON_REQ_I[ucid]
@@ -2878,11 +2875,17 @@ def on_button_click(packet: bytes):
         
     # Visual Voting Menu
     if 210 <= click_id <= 215:
-        if STATE.voting_end_time > 0:
+        if getattr(STATE, 'voting_active', False) and STATE.voting_end_time > 0:
             opt = click_id - 210
-            STATE.votes[ucid] = opt
-            uname = STATE.current_race['players'].get(ucid, {}).get('uname', 'Alguien')
-            send_message(f"^3{uname}^7 voted for option {opt+1}")
+            if 0 <= opt < len(STATE.current_voting_options):
+                STATE.votes[ucid] = opt
+                uname = STATE.current_race['players'].get(ucid, {}).get('uname', 'Alguien')
+                send_message(f"^3{uname}^7 voted for option {opt+1}")
+                display_voting_table(ucid)
+                if len(STATE.votes) >= max(1, len(STATE.current_race['players'])):
+                    if hasattr(STATE, 'voting_timer') and STATE.voting_timer:
+                        STATE.voting_timer.cancel()
+                    threading.Thread(target=end_voting, daemon=True).start()
         return
 
     # Pagination - IDs 53, 54 OR 180, 181 (Legacy)
@@ -3156,7 +3159,7 @@ def on_button_click(packet: bytes):
                 return
     with STATE.lock:
         if STATE.voting_active and 210 <= click_id < 210 + len(STATE.current_voting_options):
-            option_idx = click_id - 240
+            option_idx = click_id - 210
             STATE.votes[ucid] = option_idx
             send_message(get_msg('vote_registered', ucid), ucid)
             display_voting_table(ucid)
@@ -4343,11 +4346,11 @@ def send_join_status_summary(ucid: int):
 def hide_spectator_banner(ucid: int):
     if ucid == 0:
         return
-    for click_id in (10, 11):
-        try:
-            send_packet(struct.pack('<BBBBBBBB', 2, 42, 0, 1, ucid, click_id, 0, 0))
-        except Exception:
-            pass
+    try:
+        # SubT=0 (BFN_DEL_BTN) for ClickID range 10..11 only
+        send_packet(struct.pack('<BBBBBBBB', 2, 42, 0, 0, ucid, 10, 11, 0))
+    except Exception:
+        pass
 
 def show_spectator_banner(ucid: int):
     if ucid == 0 or ucid in STATE.banner_dismissed:
@@ -4366,8 +4369,8 @@ def show_spectator_banner(ucid: int):
 
         banner_text = f" ^3{srv_clean} ^7| ^2{mode_str} ^7| ^6{mods_tag} ^7| ^3{next_txt}"[:110]
         req_c = [1]
-        create_button(10, ISB_DARK | ISB_LEFT | ISB_CLICK | ISB_COLOR_STRING, 35, 1, 128, 4, banner_text, ucid, req_c)
-        create_button(11, ISB_DARK | ISB_CLICK | ISB_COLOR_CANCEL, 163, 1, 5, 4, "[x]", ucid, req_c)
+        create_button(10, ISB_DARK | ISB_LEFT | ISB_CLICK | ISB_COLOR_STRING, 34, 175, 126, 5, banner_text, ucid, req_c)
+        create_button(11, ISB_DARK | ISB_CLICK | ISB_COLOR_CANCEL, 160, 175, 6, 5, "[x]", ucid, req_c)
     except Exception as e:
         logging.error(f"Show spectator banner error: {e}")
 
@@ -6308,6 +6311,7 @@ def json_save_loop():
                         'name': STATE.server_name,
                         'track': STATE.current_track,
                         'status': cur_status,
+                        'voting_active': bool(getattr(STATE, 'voting_active', False)),
                         'mode': 'event' if act_ev else 'random',
                         'active_event': {
                             'id': act_ev.get('id'),
