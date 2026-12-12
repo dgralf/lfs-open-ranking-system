@@ -1,0 +1,295 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LFS Open Ranking System API",
+    "version": "1.0.0",
+    "summary": "Federated race ledger, progressive trust, and global/per-server ELO API for Live for Speed.",
+    "description": "Reference OpenAPI 3.1 specification for the LFS-ORS v1 decentralized ranking protocol (see SPEC_V1.md). Separates signed neutral RaceEvent v1 records from deterministic rating engines (ors-elo/1.0 global ELO and per-server ELO).",
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/dgralf/lfs-open-ranking-system/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://lfsrank.com",
+      "description": "Official Genesis Node (lfsrank.com)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Federation",
+      "description": "Symmetric read-only peer-to-peer endpoints exposed by every validator node."
+    },
+    {
+      "name": "Ingestion",
+      "description": "Ed25519-authenticated endpoints for custom InSim clients and reference bots."
+    },
+    {
+      "name": "Public Data",
+      "description": "Public rankings, driver profiles, and live server status."
+    }
+  ],
+  "paths": {
+    "/api/v1/federation/info": {
+      "get": {
+        "tags": ["Federation"],
+        "summary": "Validator node info & capabilities",
+        "description": "Returns node identity, Ed25519 public key, trust tier, ledger counts, and supported rating engines.",
+        "responses": {
+          "200": {
+            "description": "Node metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "spec": { "type": "string", "example": "lfs-ors/1.0" },
+                    "node": { "type": "object" },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "events": { "type": "integer" },
+                        "servers": { "type": "integer" },
+                        "validators": { "type": "integer" }
+                      }
+                    },
+                    "rating_engines": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    },
+                    "openapi_url": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/federation/events": {
+      "get": {
+        "tags": ["Federation"],
+        "summary": "Paginated RaceEvent v1 ledger feed",
+        "description": "Returns normalized, immutable RaceEvent v1 records ordered by seq_id ascending for peer replication and deterministic ELO replay.",
+        "parameters": [
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "default": 0 },
+            "description": "Return events with seq_id strictly greater than this value."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 },
+            "description": "Maximum number of events to return (1..200)."
+          },
+          {
+            "name": "server_id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1 },
+            "description": "Optional filter to fetch events from a single server."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated RaceEvent v1 list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "spec": { "type": "string", "example": "lfs-ors/1.0" },
+                    "after_id": { "type": "integer" },
+                    "next_after_id": { "type": "integer" },
+                    "has_more": { "type": "boolean" },
+                    "events": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/RaceEventV1" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/federation/attestations": {
+      "get": {
+        "tags": ["Federation"],
+        "summary": "Web of Trust attestations & weights",
+        "description": "Returns public trust levels, trust scores, and effective ELO weights for validators and registered servers.",
+        "responses": {
+          "200": {
+            "description": "Public trust table",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "spec": { "type": "string", "example": "lfs-ors/1.0" },
+                    "validators": { "type": "array", "items": { "type": "object" } },
+                    "servers": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/api_ingest.php": {
+      "post": {
+        "tags": ["Ingestion"],
+        "summary": "Server ingestion & key binding endpoint",
+        "description": "Handles `redeem_server_token` (token -> Ed25519 pubkey binding) and Ed25519-signed actions (`ping`, `get_player_stats`, `process_race_results`, `update_server_status`).",
+        "parameters": [
+          {
+            "name": "X-API-KEY",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "64-hex Ed25519 public key (preferred) or SRV_ token."
+          },
+          {
+            "name": "X-Signature",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "128-hex detached Ed25519 signature over the exact raw request body."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action"],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "redeem_server_token",
+                      "ping",
+                      "get_player_stats",
+                      "process_race_results",
+                      "update_server_status"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Action succeeded" },
+          "400": { "description": "Malformed JSON or parameters" },
+          "403": { "description": "Missing or invalid API key / Ed25519 signature" },
+          "409": { "description": "Public key already bound for this server" }
+        }
+      }
+    },
+    "/api/api_consensus.php": {
+      "get": {
+        "tags": ["Federation"],
+        "summary": "Legacy consensus & network trust query",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["network_trust", "sync", "get_pending_servers"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "JSON response" }
+        }
+      }
+    },
+    "/api/rankings.php": {
+      "get": {
+        "tags": ["Public Data"],
+        "summary": "Public global ELO rankings",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 100 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["elo", "wins"] } }
+        ],
+        "responses": {
+          "200": { "description": "Ranked players list" }
+        }
+      }
+    },
+    "/api/api_player.php": {
+      "get": {
+        "tags": ["Public Data"],
+        "summary": "Public player profile and PB lookup",
+        "parameters": [
+          { "name": "uname", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "track", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "car", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Player stats" },
+          "404": { "description": "Player not found" }
+        }
+      }
+    },
+    "/api/api_live.php": {
+      "get": {
+        "tags": ["Public Data"],
+        "summary": "Live active LFS servers",
+        "responses": {
+          "200": { "description": "Active servers list" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RaceResultEntry": {
+        "type": "object",
+        "required": ["uname", "position"],
+        "properties": {
+          "uname": { "type": "string" },
+          "car": { "type": "string" },
+          "class": { "type": "string" },
+          "start_pos": { "type": "integer" },
+          "position": { "type": "integer" },
+          "total_time_ms": { "type": "integer" },
+          "best_lap_ms": { "type": "integer" },
+          "laps": { "type": "integer" },
+          "dnf": { "type": "boolean" }
+        }
+      },
+      "RaceEventV1": {
+        "type": "object",
+        "required": ["spec", "seq_id", "event_id", "timestamp_utc", "server_name", "track", "results"],
+        "properties": {
+          "spec": { "type": "string", "example": "lfs-ors/1.0" },
+          "seq_id": { "type": "integer" },
+          "event_id": { "type": "string" },
+          "prev_event_id": { "type": "string" },
+          "timestamp_utc": { "type": "string", "format": "date-time" },
+          "server_id": { "type": "integer" },
+          "server_name": { "type": "string" },
+          "server_pubkey": { "type": ["string", "null"] },
+          "track": { "type": "string" },
+          "event_type": { "type": "string", "enum": ["unranked", "sprint", "standard", "league"] },
+          "race_weight": { "type": "number" },
+          "results": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RaceResultEntry" }
+          },
+          "signature": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

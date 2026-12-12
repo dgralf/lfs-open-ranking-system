@@ -3,18 +3,21 @@
 ![License](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Version](https://img.shields.io/badge/Version-2.0.0-green.svg)
 
-LFS Open Ranking System is a global, decentralized ELO matchmaking and statistics tracking platform for **Live for Speed (LFS)**. It unifies drivers across multiple servers worldwide into a single competitive ladder, completely eliminating the fragmentation of local server trackers.
+LFS Open Ranking System is an open, federated ELO and race-ledger platform for **Live for Speed (LFS)**. Every participating server keeps total freedom over its InSim and local rules, while sharing verifiable race results across independent server-owned validators.
 
 ## 🌟 Key Features
-- **Global ELO System:** A skill-based matchmaking score updated in real-time after every race, spanning across the entire P2P network.
-- **Cryptographic P2P Consensus:** A decentralized, blockchain-like ledger powered by SQLite. Uses Ed25519 and SHA-256 to sign and verify race results, making it mathematically impossible to spoof times or manipulate scores.
-- **Unified Web Dashboard:** A centralized portal to view global rankings, inspect raw block data via the Blockchain Explorer, and manage your connected servers and bot configurations in real-time.
-- **Frictionless Authentication:** Automated cryptographic identity generation via `SRV_` invite tokens seamlessly bridges the gap between your local bots and the global Web Portal.
+- **Two-Layer Decentralized Architecture ([SPEC_V1.md](SPEC_V1.md)):**
+  - **Shared Event Ledger:** Servers sign neutral `RaceEvent v1` records with Ed25519; validators replicate them over HTTP (`GET /api/v1/federation/events`) into their own local DB (SQLite/MySQL/PostgreSQL).
+  - **Per-Server Rating Freedom + Global ELO (`ors-elo/1.0`):** Every community can compute its own rating/points locally, while any validator deterministically computes the standard Global ELO across verified servers (with grid-size normalization, event weighting, and zero punitive inactivity decay).
+- **OpenAPI 3.1 Reference Spec:** Interactive docs at **[lfsrank.com/api/docs](https://lfsrank.com/api/docs)** and schema in [`openapi.json`](openapi.json).
+- **Flexible Integration:** Connect via **Pull Adapter** (for servers with an existing public REST API), **Push HTTP** (from any custom InSim in any language), or our optional Python **Reference Bot**.
+- **Server-Owner Web of Trust:** Only registered LFS server owners can operate validator nodes, earning progressive trust weight over time.
 
-## 📖 Documentation
-All the documentation on how to connect your server, install the bot, or host your own validator node can be found on our official documentation site:
-
-👉 **[docs.lfsrank.com](https://docs.lfsrank.com/)**
+## 📖 Documentation & Specs
+- **[SPEC_V1.md](SPEC_V1.md)** — Reference Specification (`lfs-ors/1.0`, `RaceEvent v1`, `ors-elo/1.0`, 20-line quickstart)
+- **[openapi.json](openapi.json)** / **[lfsrank.com/api/docs](https://lfsrank.com/api/docs)** — OpenAPI 3.1 contract
+- **[validator-node/validator_v1.py](validator-node/validator_v1.py)** — Standalone federated Validator Node v1 (Python)
+- **[docs.lfsrank.com](https://docs.lfsrank.com/)** — Guides & tutorials
 
 ---
 
