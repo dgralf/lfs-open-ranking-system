@@ -419,6 +419,8 @@ def sync_from_peer(conn: sqlite3.Connection, peer_url: str) -> Dict[str, int]:
     cur = conn.cursor()
 
     # 1. Verify signed_bundle if provided and sync attestations
+    att_resp = http_get_json(f"{peer}/api/v1/federation/attestations")
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     bundle_status = verify_signed_attestation_bundle(att_resp.get("signed_bundle"))
     if bundle_status is False:
         logging.warning("Invalid signed_bundle signature from %s", peer)
