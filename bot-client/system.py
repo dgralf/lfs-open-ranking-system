@@ -17,7 +17,10 @@ import socket
 import random
 import urllib.request
 import urllib.error
-import mysql.connector
+try:
+    import mysql.connector
+except ImportError:
+    mysql = None
 from collections import Counter
 from cachetools import TTLCache
 from typing import Dict, Any, Optional, List
@@ -2558,14 +2561,14 @@ def admin_random_command(ucid: int, uname: str, args: list = []):
 
 # --- Utilities ---
 def get_db_connection():
-    if not getattr(ARGS, 'db_pass', None):
+    if not mysql or not getattr(ARGS, 'db_pass', None):
         return None
     try:
         return mysql.connector.connect(
             host=ARGS.db_host, user=ARGS.db_user, password=ARGS.db_pass,
             database=ARGS.db_name, connection_timeout=10
         )
-    except mysql.connector.Error as e:
+    except Exception as e:
         logging.error(f"DB Connection Error: {e}")
         return None
 
@@ -6421,8 +6424,8 @@ def json_save_loop():
                     pr_rem = max(0, pr_end - now_ep) if pr_end > 0 else 0
                     act_ev = getattr(STATE, 'active_scheduled_event', None)
                     server_info = {
-                        'ip': ARGS.host,
-                        'port': ARGS.insim_port,
+                        'ip': '0.0.0.0' if getattr(ARGS, 'temp_mode', False) else ARGS.host,
+                        'port': 0 if getattr(ARGS, 'temp_mode', False) else ARGS.insim_port,
                         'name': STATE.server_name,
                         'track': STATE.current_track,
                         'status': cur_status,
@@ -6509,13 +6512,13 @@ def main_loop():
                 if is_temp:
                     if not was_running and not getattr(STATE, 'insim_handshake_ok', False):
                         _write_temp_state('error', {
-                            'error': 'InSim closed connection immediately - check Admin password and allowed IP 176.57.188.209 in lfs.net/hosting/admin.'
+                            'error': 'InSim closed connection immediately - check Admin password.'
                         })
                         sys.exit(2)
             elif is_temp and not was_running:
                 err_txt = getattr(STATE, 'last_connect_error', 'timeout') or 'timeout'
                 _write_temp_state('error', {
-                    'error': f"Cannot reach InSim {ARGS.host}:{ARGS.insim_port} ({err_txt}). Allow 176.57.188.209 in lfs.net/hosting/admin."
+                    'error': f"Cannot reach InSim {ARGS.host}:{ARGS.insim_port} ({err_txt}). Check Host IP, InSim port and Admin password."
                 })
                 sys.exit(2)
         except SystemExit:
@@ -6771,11 +6774,13 @@ def cmd_vote(ucid: int, args: list):
         STATE.current_voting_options = generate_random_voting_options()
     threading.Thread(target=start_voting, daemon=True).start()
 
-if __name__ == '__main__':
+def run_bot_main():
+    global ARGS
     ARGS = setup_args()
+    id_file = os.environ.get('LFSRANK_IDENTITY_FILE', 'identity.json').strip() or 'identity.json'
     
     # --- Auto-generate identity & Interactive Invite Flow ---
-    if not ARGS.api_key and not __import__('os').path.exists('identity.json'):
+    if not ARGS.api_key and not os.path.exists(id_file):
         if not ARGS.invite_token:
             print("=== LFSRank Server Setup ===")
             print("No identity found. If you have an invite token, you can join the decentralized network.")
@@ -6792,7 +6797,7 @@ if __name__ == '__main__':
         pub_bytes = pub_key.public_bytes(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw)
         
         identity = {"private_key": priv_bytes.hex(), "public_key": pub_bytes.hex()}
-        with open("identity.json", "w") as f:
+        with open(id_file, "w") as f:
             json.dump(identity, f, indent=4)
         print(f"Identity created! Public Key: {pub_bytes.hex()}")
         
@@ -6801,10 +6806,6 @@ if __name__ == '__main__':
         if ARGS.invite_token:
             srv_name = input("Enter your server's name: ").strip() or "New Server"
             print(f"Redeeming token {ARGS.invite_token}...")
-            # We need to send this to the API. 
-            # We manually bypass send_to_api because send_to_api signs the request automatically if identity exists, 
-            # but redeem_server_token does NOT require signature (or rather, the server isn't trusted yet so the validator will reject it if we sign and it fails).
-            # Actually, the validator ignores the signature if action is redeem_server_token.
             resp = send_to_api('redeem_server_token', {'token': ARGS.invite_token, 'new_name': srv_name, 'new_key': pub_bytes.hex()})
             if resp and resp.get('status') == 'success':
                 print(f"SUCCESS: {resp.get('message')}")
@@ -6815,10 +6816,10 @@ if __name__ == '__main__':
             print("===========================\n")
             time.sleep(2)
             
-    if not ARGS.api_key and getattr(STATE, 'identity', None) is None and __import__('os').path.exists('identity.json'):
-        with open('identity.json', 'r') as f:
-            STATE.identity = __import__('json').load(f)
-    STATE.load_persistence() #    # Start Threads
+    if getattr(STATE, 'identity', None) is None and os.path.exists(id_file):
+        with open(id_file, 'r') as f:
+            STATE.identity = json.load(f)
+    STATE.load_persistence()
     
     t_save = threading.Thread(target=json_save_loop, daemon=True)
     t_save.start()
@@ -6826,3 +6827,7 @@ if __name__ == '__main__':
     t_preload = threading.Thread(target=preload_rankings_loop, daemon=True)
     t_preload.start()
     main_loop()
+
+
+if __name__ == '__main__':
+    run_bot_main()

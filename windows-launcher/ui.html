@@ -69,11 +69,7 @@ body {
   border-bottom: 1px solid var(--glass-border);
   backdrop-filter: blur(10px);
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+.brand { display: flex; align-items: center; gap: 12px; }
 .brand img { height: 34px; width: auto; }
 .brand-title {
   font-family: 'Rajdhani', 'Segoe UI', sans-serif;
@@ -82,11 +78,7 @@ body {
   letter-spacing: 0.6px;
   text-transform: uppercase;
 }
-.nav-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.nav-controls { display: flex; align-items: center; gap: 8px; }
 .pill-user {
   padding: 5px 12px;
   border-radius: 999px;
@@ -96,12 +88,7 @@ body {
   font-weight: 600;
 }
 
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 22px 20px 28px;
-}
-
+.container { max-width: 940px; margin: 0 auto; padding: 22px 20px 28px; }
 .card {
   background: var(--bg-card);
   border: 1px solid var(--glass-border);
@@ -180,20 +167,10 @@ body {
   line-height: 1.55;
   margin-bottom: 14px;
 }
-.ip-chip {
-  font-family: Consolas, monospace;
-  font-weight: 700;
-  background: rgba(6, 182, 212, 0.15);
-  color: var(--accent-info);
-  border: 1px solid rgba(6, 182, 212, 0.35);
-  padding: 2px 8px;
-  border-radius: 5px;
-}
 
 .grid { display: grid; gap: 12px; }
 .grid-3 { grid-template-columns: 2fr 1fr 1.5fr; }
 .grid-6 { grid-template-columns: repeat(6, 1fr); align-items: end; }
-.grid-2 { grid-template-columns: 1fr 1fr; }
 
 label.lbl {
   display: block;
@@ -240,17 +217,8 @@ input:focus, select:focus { border-color: var(--accent-primary); }
 .status-banner.st-starting { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
 .status-banner.st-error { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.12); }
 
-.error-box {
-  color: var(--accent-danger);
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-top: 6px;
-}
-
-.login-wrap {
-  max-width: 430px;
-  margin: 42px auto 0;
-}
+.error-box { color: var(--accent-danger); font-size: 0.85rem; font-weight: 600; margin-top: 6px; }
+.login-wrap { max-width: 430px; margin: 42px auto 0; }
 .hidden { display: none !important; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
 .pass-wrap { display: flex; gap: 6px; }
@@ -304,7 +272,7 @@ input:focus, select:focus { border-color: var(--accent-primary); }
           <div class="badges">
             <span class="badge badge-success" id="tBadgeNoPass"></span>
             <span class="badge badge-warn" id="tBadgeElo"></span>
-            <span class="badge badge-neutral" id="capBadge">-- / 25</span>
+            <span class="badge badge-info" id="tBadgePrivate"></span>
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -314,12 +282,7 @@ input:focus, select:focus { border-color: var(--accent-primary); }
 
       <div class="steps-box">
         <div id="tStep1"></div>
-        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:4px 0;">
-          <span id="tStep2"></span>
-          <span class="ip-chip">176.57.188.209</span>
-          <button type="button" class="btn-ghost" id="btnCopyIp" onclick="copyIp()"></button>
-        </div>
-        <div id="tStep3"></div>
+        <div id="tStep2" style="margin-top:4px;"></div>
       </div>
 
       <div id="statusBanner" class="status-banner">
@@ -408,13 +371,11 @@ const STRINGS = {
     dashTitle: "Servidor Temporal (ELO Global)",
     badgeNoPass: "Sin contraseña",
     badgeElo: "Suma al ELO global",
+    badgePrivate: "Privado · Sin exponer IPs ni clave admin",
     btnHosting: "Abrir lfs.net/hosting/admin",
-    step1: "1. Inicia un host temporal gratis en LFS (Multijugador -> Iniciar nuevo host, sin contraseña).",
-    step2: "2. Permite la IP de LFSRank en lfs.net/hosting/admin -> InSim:",
-    step3: "3. Introduce IP, Puerto InSim y Contraseña Admin y pulsa Conectar.",
-    copyIp: "Copiar IP",
-    copied: "¡Copiada!",
-    ipLbl: "IP del Host LFS",
+    step1: "1. Inicia un host temporal gratis en LFS (Multijugador -> Iniciar nuevo host, sin contraseña). No hace falta tocar Access control.",
+    step2: "2. Introduce la IP del host de lfs.net, Puerto InSim y Contraseña Admin (se quedan solo en tu PC) y pulsa Conectar.",
+    ipLbl: "IP del Host LFS (lfs.net)",
     portLbl: "Puerto InSim",
     passLbl: "Contraseña Admin InSim",
     modsLbl: "Mods activos",
@@ -431,9 +392,7 @@ const STRINGS = {
     stOffline: "Desconectado",
     stStarting: "Conectando...",
     stRunning: "En linea",
-    stStopping: "Deteniendo...",
     stError: "Error",
-    activeSlots: "Activos",
     show: "Ver",
     hide: "Ocultar"
   },
@@ -448,13 +407,11 @@ const STRINGS = {
     dashTitle: "Temporary Server (Global ELO)",
     badgeNoPass: "No Password",
     badgeElo: "Global ELO",
+    badgePrivate: "Private · No IPs or password shared",
     btnHosting: "Open lfs.net/hosting/admin",
-    step1: "1. Start a free temporary host in LFS (Multiplayer -> Start new host, no password).",
-    step2: "2. Allow LFSRank VPS IP in lfs.net/hosting/admin -> InSim:",
-    step3: "3. Enter IP, InSim Port & Admin Password and click Connect.",
-    copyIp: "Copy IP",
-    copied: "Copied!",
-    ipLbl: "LFS Host IP",
+    step1: "1. Start a free temporary host in LFS (Multiplayer -> Start new host, no password). No Access control setup needed.",
+    step2: "2. Enter your lfs.net Host IP, InSim Port & Admin Password (stays locally on your PC) and click Connect.",
+    ipLbl: "LFS Host IP (lfs.net)",
     portLbl: "InSim Port",
     passLbl: "InSim Admin Password",
     modsLbl: "Mods ON",
@@ -471,9 +428,7 @@ const STRINGS = {
     stOffline: "Offline",
     stStarting: "Connecting...",
     stRunning: "Online",
-    stStopping: "Stopping...",
     stError: "Error",
-    activeSlots: "Active",
     show: "Show",
     hide: "Hide"
   }
@@ -504,11 +459,10 @@ function applyThemeAndLang() {
   document.getElementById("tDashTitle").textContent = t("dashTitle");
   document.getElementById("tBadgeNoPass").textContent = t("badgeNoPass");
   document.getElementById("tBadgeElo").textContent = t("badgeElo");
+  document.getElementById("tBadgePrivate").textContent = t("badgePrivate");
   document.getElementById("tBtnHosting").textContent = t("btnHosting");
   document.getElementById("tStep1").textContent = t("step1");
   document.getElementById("tStep2").textContent = t("step2");
-  document.getElementById("tStep3").textContent = t("step3");
-  document.getElementById("btnCopyIp").textContent = t("copyIp");
   document.getElementById("tIpLbl").textContent = t("ipLbl");
   document.getElementById("tPortLbl").textContent = t("portLbl");
   document.getElementById("tPassLbl").textContent = t("passLbl");
@@ -543,13 +497,6 @@ function togglePass() {
   const inp = document.getElementById("hostAdmin");
   inp.type = inp.type === "password" ? "text" : "password";
   document.getElementById("btnEye").textContent = inp.type === "password" ? t("show") : t("hide");
-}
-
-function copyIp() {
-  pywebview.api.copy_text("176.57.188.209");
-  const btn = document.getElementById("btnCopyIp");
-  btn.textContent = t("copied");
-  setTimeout(() => { btn.textContent = t("copyIp"); }, 1500);
 }
 
 function joinLfs() {
@@ -587,11 +534,10 @@ function renderStatus(res) {
   if (res.user) {
     document.getElementById("userPill").textContent = `${res.user.uname} • ELO ${res.user.elo}`;
   }
-  document.getElementById("capBadge").textContent = `${res.active_temp_count} / ${res.max_temp_hosts} ${t("activeSlots")}`;
 
-  const sess = res.session;
-  const st = sess ? sess.status : "offline";
-  const isActive = (st === "starting" || st === "running" || st === "stopping");
+  const bot = res.bot || {};
+  const st = bot.status || "offline";
+  const isActive = (st === "starting" || st === "running");
   const banner = document.getElementById("statusBanner");
   const badge = document.getElementById("statusBadge");
   const head = document.getElementById("statusHeadline");
@@ -600,37 +546,32 @@ function renderStatus(res) {
   const liveActs = document.getElementById("liveActs");
 
   banner.className = "status-banner " + (st === "running" ? "st-running" : st === "starting" ? "st-starting" : st === "error" ? "st-error" : "");
-  badge.className = "badge " + (st === "running" ? "badge-success" : st === "starting" ? "badge-warn" : st === "error" ? "badge-danger" : st === "stopping" ? "badge-info" : "badge-neutral");
+  badge.className = "badge " + (st === "running" ? "badge-success" : st === "starting" ? "badge-warn" : st === "error" ? "badge-danger" : "badge-neutral");
 
-  const mapLbl = { offline: "stOffline", starting: "stStarting", running: "stRunning", stopping: "stStopping", error: "stError" };
+  const mapLbl = { offline: "stOffline", starting: "stStarting", running: "stRunning", error: "stError" };
   badge.textContent = t(mapLbl[st] || "stOffline");
+  head.textContent = bot.host_name || "Ready";
 
-  if (sess) {
-    head.textContent = `${sess.host_name || "Temp Host"} (${sess.insim_ip}:${sess.insim_port})`;
-    if (sess.live && st === "running") {
-      meta.textContent = `Track: ${sess.live.track || "?"} | Drivers: ${sess.live.players_count || 0} | Status: ${sess.live.status || "online"}`;
-      meta.classList.remove("hidden");
-    } else {
-      meta.classList.add("hidden");
-    }
-    if (sess.last_error && (st === "error" || st === "stopped")) {
-      err.textContent = sess.last_error;
-      err.classList.remove("hidden");
-    } else {
-      err.classList.add("hidden");
-    }
-    CURRENT_JOIN_URL = sess.join_url || "";
-    liveActs.classList.toggle("hidden", st !== "running" || !CURRENT_JOIN_URL);
+  if (st === "running") {
+    meta.textContent = `Track: ${bot.track || "?"} | Drivers: ${bot.players_count || 0} | Signed: Ed25519`;
+    meta.classList.remove("hidden");
   } else {
-    head.textContent = "Ready";
     meta.classList.add("hidden");
-    err.classList.add("hidden");
-    liveActs.classList.add("hidden");
   }
+
+  if (bot.last_error) {
+    err.textContent = bot.last_error;
+    err.classList.remove("hidden");
+  } else {
+    err.classList.add("hidden");
+  }
+
+  CURRENT_JOIN_URL = bot.join_url || "";
+  liveActs.classList.toggle("hidden", st !== "running" || !CURRENT_JOIN_URL);
 
   document.getElementById("btnConnect").classList.toggle("hidden", isActive);
   document.getElementById("btnSaveCfg").classList.toggle("hidden", st !== "running");
-  document.getElementById("btnStop").classList.toggle("hidden", !isActive || st === "stopping");
+  document.getElementById("btnStop").classList.toggle("hidden", !isActive);
 }
 
 async function pollStatus() {
@@ -647,11 +588,11 @@ async function doLogin(ev) {
   err.classList.add("hidden");
   btn.disabled = true;
   try {
-    const res = await pywebview.api.login(u, p, true);
+    const res = await pywebview.api.login(u, p);
     if (res.status === "success") {
       showView(true);
       await pollStatus();
-      if (!POLL_TIMER) POLL_TIMER = setInterval(pollStatus, 3000);
+      if (!POLL_TIMER) POLL_TIMER = setInterval(pollStatus, 2500);
     } else {
       err.textContent = res.message || "Login failed";
       err.classList.remove("hidden");
@@ -732,7 +673,7 @@ window.addEventListener("pywebviewready", async () => {
   if (init.has_token) {
     showView(true);
     await pollStatus();
-    if (!POLL_TIMER) POLL_TIMER = setInterval(pollStatus, 3000);
+    if (!POLL_TIMER) POLL_TIMER = setInterval(pollStatus, 2500);
   } else {
     showView(false);
   }
