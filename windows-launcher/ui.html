@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LFSRank Host Launcher</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap');
+
+:root {
+  --bg-dark: #090e17;
+  --bg-card: rgba(15, 23, 42, 0.88);
+  --bg-subtle: rgba(2, 6, 23, 0.55);
+  --bg-navbar: rgba(9, 14, 23, 0.94);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-primary: #0066ff;
+  --accent-secondary: #ff3300;
+  --accent-success: #10b981;
+  --accent-danger: #ef4444;
+  --accent-warning: #f59e0b;
+  --accent-info: #06b6d4;
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(9, 14, 23, 0.85);
+  --gradient-1: rgba(0, 102, 255, 0.16);
+  --gradient-2: rgba(255, 51, 0, 0.12);
+  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] {
+  --bg-dark: #f0f4f8;
+  --bg-card: rgba(255, 255, 255, 0.94);
+  --bg-subtle: rgba(241, 245, 249, 0.95);
+  --bg-navbar: rgba(255, 255, 255, 0.92);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --accent-primary: #2563eb;
+  --accent-secondary: #7c3aed;
+  --accent-success: #059669;
+  --accent-danger: #dc2626;
+  --accent-warning: #d97706;
+  --accent-info: #0284c7;
+  --glass-border: rgba(15, 23, 42, 0.12);
+  --input-bg: #ffffff;
+  --gradient-1: rgba(37, 99, 235, 0.1);
+  --gradient-2: rgba(124, 58, 237, 0.08);
+  --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-dark);
+  background-image:
+    radial-gradient(at 0% 0%, var(--gradient-1) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, var(--gradient-2) 0px, transparent 55%);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg-navbar);
+  border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand img { height: 34px; width: auto; }
+.brand-title {
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pill-user {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 102, 255, 0.14);
+  border: 1px solid rgba(0, 102, 255, 0.35);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 22px 20px 28px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+
+.heading {
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.muted { color: var(--text-secondary); font-size: 0.88rem; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.badge-success { background: rgba(16, 185, 129, 0.18); color: var(--accent-success); border: 1px solid rgba(16, 185, 129, 0.35); }
+.badge-warn { background: rgba(245, 158, 11, 0.18); color: var(--accent-warning); border: 1px solid rgba(245, 158, 11, 0.35); }
+.badge-info { background: rgba(6, 182, 212, 0.16); color: var(--accent-info); border: 1px solid rgba(6, 182, 212, 0.35); }
+.badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--accent-danger); border: 1px solid rgba(239, 68, 68, 0.35); }
+.badge-neutral { background: rgba(148, 163, 184, 0.16); color: var(--text-secondary); border: 1px solid var(--glass-border); }
+
+.btn {
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 8px 18px;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: transform 0.12s ease, opacity 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.95; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--accent-primary); color: #fff; }
+.btn-success { background: var(--accent-success); color: #fff; }
+.btn-danger { background: var(--accent-danger); color: #fff; }
+.btn-info { background: var(--accent-info); color: #06131f; }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  clip-path: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.steps-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin-bottom: 14px;
+}
+.ip-chip {
+  font-family: Consolas, monospace;
+  font-weight: 700;
+  background: rgba(6, 182, 212, 0.15);
+  color: var(--accent-info);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  padding: 2px 8px;
+  border-radius: 5px;
+}
+
+.grid { display: grid; gap: 12px; }
+.grid-3 { grid-template-columns: 2fr 1fr 1.5fr; }
+.grid-6 { grid-template-columns: repeat(6, 1fr); align-items: end; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+
+label.lbl {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+input[type="text"], input[type="number"], input[type="password"], select {
+  width: 100%;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--accent-primary); }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.switch-row input { width: 16px; height: 16px; accent-color: var(--accent-primary); }
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--bg-subtle);
+  margin-bottom: 14px;
+}
+.status-banner.st-running { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); }
+.status-banner.st-starting { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1); }
+.status-banner.st-error { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.12); }
+
+.error-box {
+  color: var(--accent-danger);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.login-wrap {
+  max-width: 430px;
+  margin: 42px auto 0;
+}
+.hidden { display: none !important; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+.pass-wrap { display: flex; gap: 6px; }
+</style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">
+      <img id="navLogo" src="" alt="LFSRank" />
+      <span class="brand-title">Host Launcher</span>
+    </div>
+    <div class="nav-controls">
+      <span id="userPill" class="pill-user hidden"></span>
+      <button class="btn-ghost" id="btnLang" onclick="toggleLang()">ES</button>
+      <button class="btn-ghost" id="btnTheme" onclick="toggleTheme()">Light</button>
+      <button class="btn-ghost hidden" id="btnLogout" onclick="doLogout()"></button>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="container login-wrap">
+    <div class="card">
+      <h1 class="heading" id="tLoginTitle"></h1>
+      <p class="muted" id="tLoginSub" style="margin-bottom:16px;"></p>
+      <form onsubmit="return doLogin(event)">
+        <div style="margin-bottom:12px;">
+          <label class="lbl" id="tLoginUserLbl"></label>
+          <input type="text" id="loginUser" required autocomplete="username" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="lbl" id="tLoginPassLbl"></label>
+          <input type="password" id="loginPass" required autocomplete="current-password" />
+        </div>
+        <div id="loginErr" class="error-box hidden"></div>
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary" id="btnLoginSubmit" style="width:100%; justify-content:center;"></button>
+        </div>
+      </form>
+      <div class="row-actions" style="justify-content:center; margin-top:16px;">
+        <button class="btn-ghost" onclick="pywebview.api.open_external('https://lfsrank.com/login.php')" id="tOpenWebLogin"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashView" class="container hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h1 class="heading" id="tDashTitle"></h1>
+          <div class="badges">
+            <span class="badge badge-success" id="tBadgeNoPass"></span>
+            <span class="badge badge-warn" id="tBadgeElo"></span>
+            <span class="badge badge-neutral" id="capBadge">-- / 25</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-info" onclick="pywebview.api.open_external('https://www.lfs.net/hosting/admin')" id="tBtnHosting"></button>
+        </div>
+      </div>
+
+      <div class="steps-box">
+        <div id="tStep1"></div>
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:4px 0;">
+          <span id="tStep2"></span>
+          <span class="ip-chip">176.57.188.209</span>
+          <button type="button" class="btn-ghost" id="btnCopyIp" onclick="copyIp()"></button>
+        </div>
+        <div id="tStep3"></div>
+      </div>
+
+      <div id="statusBanner" class="status-banner">
+        <div>
+          <span id="statusBadge" class="badge badge-neutral">Offline</span>
+          <strong id="statusHeadline" style="margin-left:8px;">--</strong>
+          <div id="statusMeta" class="muted hidden" style="margin-top:4px;"></div>
+          <div id="statusError" class="error-box hidden"></div>
+        </div>
+        <div id="liveActs" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-info" id="btnJoinLfs" onclick="joinLfs()"></button>
+          <button type="button" class="btn btn-primary" id="btnOpenLive" onclick="pywebview.api.open_external('https://lfsrank.com/live.php')"></button>
+        </div>
+      </div>
+
+      <form onsubmit="return doStart(event)">
+        <div class="grid grid-3" style="margin-bottom:14px;">
+          <div>
+            <label class="lbl" id="tIpLbl"></label>
+            <input type="text" id="hostIp" placeholder="188.122.74.156" required />
+          </div>
+          <div>
+            <label class="lbl" id="tPortLbl"></label>
+            <input type="number" id="hostPort" min="1024" max="65535" placeholder="29999" required />
+          </div>
+          <div>
+            <label class="lbl" id="tPassLbl"></label>
+            <div class="pass-wrap">
+              <input type="password" id="hostAdmin" maxlength="32" required />
+              <button type="button" class="btn-ghost" onclick="togglePass()" id="btnEye">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-6">
+          <div class="switch-row">
+            <input type="checkbox" id="cfgMods" checked />
+            <span id="tModsLbl"></span>
+          </div>
+          <div class="switch-row">
+            <input type="checkbox" id="cfgRandom" checked />
+            <span id="tRandomLbl"></span>
+          </div>
+          <div class="switch-row">
+            <input type="checkbox" id="cfgVoting" checked />
+            <span id="tVotingLbl"></span>
+          </div>
+          <div>
+            <label class="lbl" id="tMcLbl"></label>
+            <select id="cfgMc">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" id="tQualLbl"></label>
+            <input type="number" id="cfgQual" min="0" max="60" value="5" />
+          </div>
+          <div>
+            <label class="lbl" id="tLapsLbl"></label>
+            <input type="number" id="cfgLaps" min="0" max="100" value="5" />
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button type="submit" class="btn btn-success" id="btnConnect"></button>
+          <button type="button" class="btn btn-primary hidden" id="btnSaveCfg" onclick="doSaveCfg()"></button>
+          <button type="button" class="btn btn-danger hidden" id="btnStop" onclick="doStop()"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+const STRINGS = {
+  es: {
+    logout: "Cerrar sesion",
+    loginTitle: "Conectar con LFSRank",
+    loginSub: "Usa tu usuario LFS y tu contraseña web (!register en cualquier servidor LFSRank).",
+    loginUser: "Usuario LFS",
+    loginPass: "Contraseña Web / Codigo",
+    loginBtn: "Entrar",
+    openWebLogin: "Abrir lfsrank.com en navegador",
+    dashTitle: "Servidor Temporal (ELO Global)",
+    badgeNoPass: "Sin contraseña",
+    badgeElo: "Suma al ELO global",
+    btnHosting: "Abrir lfs.net/hosting/admin",
+    step1: "1. Inicia un host temporal gratis en LFS (Multijugador -> Iniciar nuevo host, sin contraseña).",
+    step2: "2. Permite la IP de LFSRank en lfs.net/hosting/admin -> InSim:",
+    step3: "3. Introduce IP, Puerto InSim y Contraseña Admin y pulsa Conectar.",
+    copyIp: "Copiar IP",
+    copied: "¡Copiada!",
+    ipLbl: "IP del Host LFS",
+    portLbl: "Puerto InSim",
+    passLbl: "Contraseña Admin InSim",
+    modsLbl: "Mods activos",
+    randomLbl: "Auto-Random",
+    votingLbl: "Votacion",
+    mcLbl: "Multi-clase",
+    qualLbl: "Quali (min)",
+    lapsLbl: "Vueltas (0=Auto)",
+    btnConnect: "Conectar Servidor",
+    btnSaveCfg: "Guardar Config",
+    btnStop: "Desconectar",
+    btnJoin: "Entrar en LFS",
+    btnLive: "Ver Live",
+    stOffline: "Desconectado",
+    stStarting: "Conectando...",
+    stRunning: "En linea",
+    stStopping: "Deteniendo...",
+    stError: "Error",
+    activeSlots: "Activos",
+    show: "Ver",
+    hide: "Ocultar"
+  },
+  en: {
+    logout: "Logout",
+    loginTitle: "Sign in to LFSRank",
+    loginSub: "Use your LFS username and web password (type !register on any LFSRank server).",
+    loginUser: "LFS Username",
+    loginPass: "Web Password / Code",
+    loginBtn: "Sign In",
+    openWebLogin: "Open lfsrank.com in browser",
+    dashTitle: "Temporary Server (Global ELO)",
+    badgeNoPass: "No Password",
+    badgeElo: "Global ELO",
+    btnHosting: "Open lfs.net/hosting/admin",
+    step1: "1. Start a free temporary host in LFS (Multiplayer -> Start new host, no password).",
+    step2: "2. Allow LFSRank VPS IP in lfs.net/hosting/admin -> InSim:",
+    step3: "3. Enter IP, InSim Port & Admin Password and click Connect.",
+    copyIp: "Copy IP",
+    copied: "Copied!",
+    ipLbl: "LFS Host IP",
+    portLbl: "InSim Port",
+    passLbl: "InSim Admin Password",
+    modsLbl: "Mods ON",
+    randomLbl: "Auto-Random",
+    votingLbl: "Voting",
+    mcLbl: "Multi-class",
+    qualLbl: "Quali (min)",
+    lapsLbl: "Laps (0=Auto)",
+    btnConnect: "Connect Server",
+    btnSaveCfg: "Save Config",
+    btnStop: "Disconnect",
+    btnJoin: "Join in LFS",
+    btnLive: "View Live",
+    stOffline: "Offline",
+    stStarting: "Connecting...",
+    stRunning: "Online",
+    stStopping: "Stopping...",
+    stError: "Error",
+    activeSlots: "Active",
+    show: "Show",
+    hide: "Hide"
+  }
+};
+
+let LANG = "es";
+let THEME = "dark";
+let LOGO_DARK = "";
+let LOGO_LIGHT = "";
+let POLL_TIMER = null;
+let CURRENT_JOIN_URL = "";
+
+function t(k) { return (STRINGS[LANG] && STRINGS[LANG][k]) || k; }
+
+function applyThemeAndLang() {
+  document.documentElement.setAttribute("data-theme", THEME);
+  document.getElementById("navLogo").src = (THEME === "light" ? LOGO_LIGHT : LOGO_DARK) || LOGO_DARK;
+  document.getElementById("btnLang").textContent = LANG.toUpperCase();
+  document.getElementById("btnTheme").textContent = THEME === "dark" ? "Light" : "Dark";
+
+  document.getElementById("btnLogout").textContent = t("logout");
+  document.getElementById("tLoginTitle").textContent = t("loginTitle");
+  document.getElementById("tLoginSub").textContent = t("loginSub");
+  document.getElementById("tLoginUserLbl").textContent = t("loginUser");
+  document.getElementById("tLoginPassLbl").textContent = t("loginPass");
+  document.getElementById("btnLoginSubmit").textContent = t("loginBtn");
+  document.getElementById("tOpenWebLogin").textContent = t("openWebLogin");
+  document.getElementById("tDashTitle").textContent = t("dashTitle");
+  document.getElementById("tBadgeNoPass").textContent = t("badgeNoPass");
+  document.getElementById("tBadgeElo").textContent = t("badgeElo");
+  document.getElementById("tBtnHosting").textContent = t("btnHosting");
+  document.getElementById("tStep1").textContent = t("step1");
+  document.getElementById("tStep2").textContent = t("step2");
+  document.getElementById("tStep3").textContent = t("step3");
+  document.getElementById("btnCopyIp").textContent = t("copyIp");
+  document.getElementById("tIpLbl").textContent = t("ipLbl");
+  document.getElementById("tPortLbl").textContent = t("portLbl");
+  document.getElementById("tPassLbl").textContent = t("passLbl");
+  document.getElementById("tModsLbl").textContent = t("modsLbl");
+  document.getElementById("tRandomLbl").textContent = t("randomLbl");
+  document.getElementById("tVotingLbl").textContent = t("votingLbl");
+  document.getElementById("tMcLbl").textContent = t("mcLbl");
+  document.getElementById("tQualLbl").textContent = t("qualLbl");
+  document.getElementById("tLapsLbl").textContent = t("lapsLbl");
+  document.getElementById("btnConnect").textContent = t("btnConnect");
+  document.getElementById("btnSaveCfg").textContent = t("btnSaveCfg");
+  document.getElementById("btnStop").textContent = t("btnStop");
+  document.getElementById("btnJoinLfs").textContent = t("btnJoin");
+  document.getElementById("btnOpenLive").textContent = t("btnLive");
+  const inp = document.getElementById("hostAdmin");
+  document.getElementById("btnEye").textContent = inp.type === "password" ? t("show") : t("hide");
+}
+
+function toggleLang() {
+  LANG = (LANG === "es" ? "en" : "es");
+  applyThemeAndLang();
+  pywebview.api.set_prefs(LANG, THEME);
+}
+
+function toggleTheme() {
+  THEME = (THEME === "dark" ? "light" : "dark");
+  applyThemeAndLang();
+  pywebview.api.set_prefs(LANG, THEME);
+}
+
+function togglePass() {
+  const inp = document.getElementById("hostAdmin");
+  inp.type = inp.type === "password" ? "text" : "password";
+  document.getElementById("btnEye").textContent = inp.type === "password" ? t("show") : t("hide");
+}
+
+function copyIp() {
+  pywebview.api.copy_text("176.57.188.209");
+  const btn = document.getElementById("btnCopyIp");
+  btn.textContent = t("copied");
+  setTimeout(() => { btn.textContent = t("copyIp"); }, 1500);
+}
+
+function joinLfs() {
+  if (CURRENT_JOIN_URL) pywebview.api.open_external(CURRENT_JOIN_URL);
+}
+
+function collectCfg() {
+  const mc = parseInt(document.getElementById("cfgMc").value || "1", 10);
+  return {
+    allow_mods: document.getElementById("cfgMods").checked,
+    auto_random: document.getElementById("cfgRandom").checked,
+    voting: document.getElementById("cfgVoting").checked,
+    max_multi_class: mc,
+    multi_class_smart: mc > 1,
+    qual_mins: parseInt(document.getElementById("cfgQual").value || "5", 10),
+    laps: parseInt(document.getElementById("cfgLaps").value || "5", 10)
+  };
+}
+
+function showView(loggedIn) {
+  document.getElementById("loginView").classList.toggle("hidden", loggedIn);
+  document.getElementById("dashView").classList.toggle("hidden", !loggedIn);
+  document.getElementById("btnLogout").classList.toggle("hidden", !loggedIn);
+  document.getElementById("userPill").classList.toggle("hidden", !loggedIn);
+}
+
+function renderStatus(res) {
+  if (!res || res.auth_required || res.auth_expired) {
+    if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+    showView(false);
+    return;
+  }
+  if (res.status !== "success") return;
+
+  if (res.user) {
+    document.getElementById("userPill").textContent = `${res.user.uname} • ELO ${res.user.elo}`;
+  }
+  document.getElementById("capBadge").textContent = `${res.active_temp_count} / ${res.max_temp_hosts} ${t("activeSlots")}`;
+
+  const sess = res.session;
+  const st = sess ? sess.status : "offline";
+  const isActive = (st === "starting" || st === "running" || st === "stopping");
+  const banner = document.getElementById("statusBanner");
+  const badge = document.getElementById("statusBadge");
+  const head = document.getElementById("statusHeadline");
+  const meta = document.getElementById("statusMeta");
+  const err = document.getElementById("statusError");
+  const liveActs = document.getElementById("liveActs");
+
+  banner.className = "status-banner " + (st === "running" ? "st-running" : st === "starting" ? "st-starting" : st === "error" ? "st-error" : "");
+  badge.className = "badge " + (st === "running" ? "badge-success" : st === "starting" ? "badge-warn" : st === "error" ? "badge-danger" : st === "stopping" ? "badge-info" : "badge-neutral");
+
+  const mapLbl = { offline: "stOffline", starting: "stStarting", running: "stRunning", stopping: "stStopping", error: "stError" };
+  badge.textContent = t(mapLbl[st] || "stOffline");
+
+  if (sess) {
+    head.textContent = `${sess.host_name || "Temp Host"} (${sess.insim_ip}:${sess.insim_port})`;
+    if (sess.live && st === "running") {
+      meta.textContent = `Track: ${sess.live.track || "?"} | Drivers: ${sess.live.players_count || 0} | Status: ${sess.live.status || "online"}`;
+      meta.classList.remove("hidden");
+    } else {
+      meta.classList.add("hidden");
+    }
+    if (sess.last_error && (st === "error" || st === "stopped")) {
+      err.textContent = sess.last_error;
+      err.classList.remove("hidden");
+    } else {
+      err.classList.add("hidden");
+    }
+    CURRENT_JOIN_URL = sess.join_url || "";
+    liveActs.classList.toggle("hidden", st !== "running" || !CURRENT_JOIN_URL);
+  } else {
+    head.textContent = "Ready";
+    meta.classList.add("hidden");
+    err.classList.add("hidden");
+    liveActs.classList.add("hidden");
+  }
+
+  document.getElementById("btnConnect").classList.toggle("hidden", isActive);
+  document.getElementById("btnSaveCfg").classList.toggle("hidden", st !== "running");
+  document.getElementById("btnStop").classList.toggle("hidden", !isActive || st === "stopping");
+}
+
+async function pollStatus() {
+  const res = await pywebview.api.get_status();
+  renderStatus(res);
+}
+
+async function doLogin(ev) {
+  ev.preventDefault();
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  const err = document.getElementById("loginErr");
+  const btn = document.getElementById("btnLoginSubmit");
+  err.classList.add("hidden");
+  btn.disabled = true;
+  try {
+    const res = await pywebview.api.login(u, p, true);
+    if (res.status === "success") {
+      showView(true);
+      await pollStatus();
+      if (!POLL_TIMER) POLL_TIMER = setInterval(pollStatus, 3000);
+    } else {
+      err.textContent = res.message || "Login failed";
+      err.classList.remove("hidden");
+    }
+  } finally {
+    btn.disabled = false;
+  }
+  return false;
+}
+
+async function doLogout() {
+  if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+  await pywebview.api.logout();
+  showView(false);
+}
+
+async function doStart(ev) {
+  ev.preventDefault();
+  const ip = document.getElementById("hostIp").value.trim();
+  const port = parseInt(document.getElementById("hostPort").value || "0", 10);
+  const adminPass = document.getElementById("hostAdmin").value;
+  const err = document.getElementById("statusError");
+  const btn = document.getElementById("btnConnect");
+  err.classList.add("hidden");
+  btn.disabled = true;
+  try {
+    const res = await pywebview.api.start_host(ip, port, adminPass, collectCfg());
+    if (res.status !== "success") {
+      err.textContent = res.message || "Failed to connect";
+      err.classList.remove("hidden");
+    } else {
+      await pollStatus();
+    }
+  } finally {
+    btn.disabled = false;
+  }
+  return false;
+}
+
+async function doSaveCfg() {
+  const btn = document.getElementById("btnSaveCfg");
+  btn.disabled = true;
+  try {
+    await pywebview.api.update_config(collectCfg());
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function doStop() {
+  const btn = document.getElementById("btnStop");
+  btn.disabled = true;
+  try {
+    await pywebview.api.stop_host();
+    await pollStatus();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+window.addEventListener("pywebviewready", async () => {
+  const init = await pywebview.api.get_init_state();
+  LANG = init.lang || "es";
+  THEME = init.theme || "dark";
+  LOGO_DARK = init.logo_dark || "";
+  LOGO_LIGHT = init.logo_light || "";
+  if (init.insim_ip) document.getElementById("hostIp").value = init.insim_ip;
+  if (init.insim_port) document.getElementById("hostPort").value = init.insim_port;
+  const cfg = init.config || {};
+  document.getElementById("cfgMods").checked = cfg.allow_mods !== false;
+  document.getElementById("cfgRandom").checked = cfg.auto_random !== false;
+  document.getElementById("cfgVoting").checked = cfg.voting !== false;
+  document.getElementById("cfgMc").value = String(cfg.max_multi_class || 2);
+  document.getElementById("cfgQual").value = String(cfg.qual_mins ?? 5);
+  document.getElementById("cfgLaps").value = String(cfg.laps ?? 5);
+  applyThemeAndLang();
+
+  if (init.has_token) {
+    showView(true);
+    await pollStatus();
+    if (!POLL_TIMER) POLL_TIMER = setInterval(pollStatus, 3000);
+  } else {
+    showView(false);
+  }
+});
+</script>
+</body>
+</html>

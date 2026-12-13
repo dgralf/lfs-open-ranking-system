@@ -2558,6 +2558,8 @@ def admin_random_command(ucid: int, uname: str, args: list = []):
 
 # --- Utilities ---
 def get_db_connection():
+    if not getattr(ARGS, 'db_pass', None):
+        return None
     try:
         return mysql.connector.connect(
             host=ARGS.db_host, user=ARGS.db_user, password=ARGS.db_pass,
@@ -2566,6 +2568,41 @@ def get_db_connection():
     except mysql.connector.Error as e:
         logging.error(f"DB Connection Error: {e}")
         return None
+
+
+def _write_temp_state(state_name: str, extra: Optional[dict] = None):
+    sf = os.environ.get('TEMP_STATE_FILE', '').strip()
+    if not sf:
+        return
+    try:
+        with STATE.lock:
+            players_n = len(STATE.current_race.get('players', {}))
+            payload = {
+                'state': state_name,
+                'ts': time.time(),
+                'server_name': STATE.server_name,
+                'track': STATE.current_track,
+                'players': players_n,
+            }
+        if extra and isinstance(extra, dict):
+            payload.update(extra)
+        tmp = sf + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(payload, f)
+        os.replace(tmp, sf)
+    except Exception:
+        pass
+
+
+def _enforce_no_password_now():
+    if not getattr(ARGS, 'enforce_no_password', False):
+        return
+    if not getattr(STATE, 'insim_sock', None):
+        return
+    try:
+        send_message('/pass=')
+    except Exception:
+        pass
 
 
 def update_server_config(key: str, value):
@@ -4801,8 +4838,6 @@ def on_message(packet: bytes):
     ucid = packet[4]
     user_type = packet[6]
     text_start = packet[7]
-    
-    if user_type == 0 or ucid == 0: return # Ignorar mensajes del sistema y Host
 
     try:
         msg_raw = packet[text_start:]
@@ -4810,8 +4845,16 @@ def on_message(packet: bytes):
     except Exception:
         return
 
-    # 1. Clear LFS colors and formats (e.g. ^L, ^7, ^1)
+    # Clear LFS colors and formats (e.g. ^L, ^7, ^1)
     clean_msg = re.sub(r'\^[A-Za-z0-9]', '', msg)
+
+    if getattr(ARGS, 'enforce_no_password', False):
+        low_msg = clean_msg.lower()
+        if '/pass ' in low_msg or ('password' in low_msg and ('set' in low_msg or 'changed' in low_msg or 'contrase' in low_msg)):
+            _enforce_no_password_now()
+            send_message("^3[LFSRank] ^7Public ELO temp host: password disabled.")
+
+    if user_type == 0 or ucid == 0: return # Ignorar mensajes del sistema y Host
 
     # 2. Look for a '!' command in the clean message
     if '!' not in clean_msg:
@@ -5023,10 +5066,12 @@ def on_message(packet: bytes):
             send_message(get_msg('err_no_admin', ucid), ucid)
 
 def connect_insim(host: str, port: int, admin_pass: str) -> Optional[socket.socket]:
-    for attempt in range(5):
+    is_temp = bool(getattr(ARGS, 'temp_mode', False))
+    max_attempts = 2 if is_temp else 5
+    for attempt in range(max_attempts):
         try:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(10)
+            sock.settimeout(8 if is_temp else 10)
             sock.connect((host, port))
             
             flags = 1 | 32 
@@ -5060,10 +5105,13 @@ def connect_insim(host: str, port: int, admin_pass: str) -> Optional[socket.sock
             sock.sendall(tiny_npl)
             logging.info(f"Connected to InSim at {host}:{port}")
             sock.settimeout(None)
+            STATE.last_connect_error = ""
             return sock
         except Exception as e:
-            logging.error(f"Attempt {attempt + 1}/5 failed: {e}")
-            time.sleep(5 + attempt * 2)
+            STATE.last_connect_error = str(e)
+            logging.error(f"Attempt {attempt + 1}/{max_attempts} failed: {e}")
+            if attempt + 1 < max_attempts:
+                time.sleep(2 if is_temp else (5 + attempt * 2))
     return None
 
 def handle_packet(packet: bytes):
@@ -5071,7 +5119,10 @@ def handle_packet(packet: bytes):
     pkt_type = packet[1]
 
     try:
-        if pkt_type == 3:   # ISP_TINY
+        if pkt_type == 2:   # ISP_VER
+            STATE.insim_handshake_ok = True
+            _write_temp_state('running')
+        elif pkt_type == 3:   # ISP_TINY
             on_tiny(packet)
         elif pkt_type == 5: # ISP_STA (State)
             on_state(packet)
@@ -5118,6 +5169,9 @@ def on_ism(packet: bytes):
         with STATE.lock:
             STATE.server_name = hname_clean
             logging.info(f"Updated Server Name from ISM: {STATE.server_name}")
+        STATE.insim_handshake_ok = True
+        _enforce_no_password_now()
+        _write_temp_state('running')
     except Exception as e:
         logging.error(f"Error parsing ISP_ISM: {e}")
 
@@ -5601,6 +5655,8 @@ def on_race_start(packet: bytes):
     except Exception as e:
         logging.error(f"Error parsing RST: {e}")
         return
+
+    _enforce_no_password_now()
 
     with STATE.lock:
         STATE.current_race.update({
@@ -6325,9 +6381,16 @@ def save_live_data():
 def json_save_loop():
     last_api_update = 0
     last_sched_poll = 0
+    last_pass_check = 0
     last_banner_refresh = time.time()
     while True:
         save_live_data()
+
+        if time.time() - last_pass_check >= 30:
+            last_pass_check = time.time()
+            _enforce_no_password_now()
+            if getattr(STATE, 'insim_handshake_ok', False):
+                _write_temp_state('running')
         
         if time.time() - last_sched_poll >= 15 and (ARGS.api_key or getattr(STATE, 'identity', None)):
             last_sched_poll = time.time()
@@ -6423,8 +6486,14 @@ def json_save_loop():
         time.sleep(1)
 
 def main_loop():
+    is_temp = bool(getattr(ARGS, 'temp_mode', False))
+    was_running = False
+    disconnect_retries = 0
+    if is_temp:
+        _write_temp_state('connecting')
     while True:
         try:
+            STATE.insim_handshake_ok = False
             STATE.insim_sock = connect_insim(ARGS.host, ARGS.insim_port, ARGS.admin)
             if STATE.insim_sock:
                 request_full_state_update()
@@ -6432,10 +6501,36 @@ def main_loop():
                 receiver.start()
                 
                 while receiver.is_alive():
+                    if getattr(STATE, 'insim_handshake_ok', False):
+                        was_running = True
+                        disconnect_retries = 0
                     time.sleep(1)
+
+                if is_temp:
+                    if not was_running and not getattr(STATE, 'insim_handshake_ok', False):
+                        _write_temp_state('error', {
+                            'error': 'InSim closed connection immediately - check Admin password and allowed IP 176.57.188.209 in lfs.net/hosting/admin.'
+                        })
+                        sys.exit(2)
+            elif is_temp and not was_running:
+                err_txt = getattr(STATE, 'last_connect_error', 'timeout') or 'timeout'
+                _write_temp_state('error', {
+                    'error': f"Cannot reach InSim {ARGS.host}:{ARGS.insim_port} ({err_txt}). Allow 176.57.188.209 in lfs.net/hosting/admin."
+                })
+                sys.exit(2)
+        except SystemExit:
+            raise
         except Exception:
             logging.exception("Critical Error")
-        time.sleep(20)
+
+        if is_temp and was_running:
+            disconnect_retries += 1
+            if disconnect_retries > 3:
+                _write_temp_state('stopped', {'reason': 'LFS host closed or disconnected'})
+                sys.exit(0)
+            time.sleep(10)
+        else:
+            time.sleep(20)
 
 def request_full_state_update():
     """Requests full state update (NCN + PLR + RST + ISM) from InSim."""
@@ -6487,8 +6582,15 @@ def setup_args():
 
     parser.add_argument('--generate_identity', action='store_true', help='Generate Ed25519 identity keys')
     parser.add_argument('--register_node', type=str, help='Register this node on the network with the given server name')
+    parser.add_argument('--temp_mode', action='store_true', help='Run in managed temporary host mode')
+    parser.add_argument('--enforce_no_password', action='store_true', help='Enforce empty /pass= on server')
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    if not args.admin:
+        args.admin = os.environ.get('INSIM_ADMIN_PASS', '')
+    if not args.api_key:
+        args.api_key = os.environ.get('LFSRANK_API_KEY', '')
+    return args
 
 
 

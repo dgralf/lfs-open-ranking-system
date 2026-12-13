@@ -30,6 +30,12 @@ test*.py
 bot-test-2/
 insim_bot/
 
+# Windows launcher build artifacts
+windows-launcher/build/
+windows-launcher/dist/
+*.spec
+*.exe
+
 # Web static
 *.js
 *.css
