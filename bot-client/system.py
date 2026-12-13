@@ -464,7 +464,7 @@ TRANSLATIONS = {
         'welcome_base': "^7Bienvenido ^3{uname}^7! Usa ^2!help^7 para ver comandos.",
         'welcome_reg': "^7Nuevo aqui? Escribe ^2!register^7 para guardar tu progreso.",
         'welcome_status_line': "^3[Servidor] ^7Modo: ^2{mode} ^7| ^6{cfg}",
-        'welcome_next_event': "^3[Proximo] ^7{title} ^7({combo}) en ^2{when} ^7| ^2!calendar ^7/ ^2!signup {id}",
+        'welcome_next_event': "^3[Proximo] ^7{title} ^7({combo}) en ^2{when} ^7| ^2!calendar ^7(o ^2!signup^7)",
         'banner_next_short': "Prox: {title} ({when})",
         'banner_no_event': "!calendar para eventos",
         'help_title': "^1Comandos Disponibles",
@@ -530,11 +530,15 @@ TRANSLATIONS = {
         'calendar_col_event': "Evento",
         'calendar_col_combo': "Combo",
         'calendar_col_req': "Acceso",
+        'calendar_col_action': "Accion",
+        'calendar_btn_signup': "^2Inscribirse",
+        'calendar_btn_unreg': "^2Inscrito ^1[X]",
+        'calendar_btn_full': "^1Completo",
         'calendar_live': "^2EN CURSO",
         'calendar_open': "Libre",
         'calendar_reg_short': "Insc.",
         'calendar_empty': "^3[Calendario] ^7No hay carreras programadas. Web: ^2lfsrank.com/calendar.php",
-        'calendar_web_hint': "^7Pulsa una fila para detalles | Web: ^2lfsrank.com/calendar.php",
+        'calendar_web_hint': "^7Pulsa ^2Inscribirse ^7en una carrera o la fila para ver detalles | Web: ^2lfsrank.com/calendar.php",
         'calendar_detail': "^3[Evento] ^7{title} | ^6{start_utc} UTC ^7({when})",
         'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
         'calendar_detail_signup': "^7Inscribirse: ^2!signup {id} ^7| Web: ^2lfsrank.com/calendar.php?event={id}",
@@ -845,7 +849,7 @@ TRANSLATIONS = {
         'welcome_base': "^7Welcome ^3{uname}^7! Use ^2!help^7 for commands.",
         'welcome_reg': "^7New? Type ^2!register^7 to save your progress.",
         'welcome_status_line': "^3[Server] ^7Mode: ^2{mode} ^7| ^6{cfg}",
-        'welcome_next_event': "^3[Next] ^7{title} ^7({combo}) in ^2{when} ^7| ^2!calendar ^7/ ^2!signup {id}",
+        'welcome_next_event': "^3[Next] ^7{title} ^7({combo}) in ^2{when} ^7| ^2!calendar ^7(or ^2!signup^7)",
         'banner_next_short': "Next: {title} ({when})",
         'banner_no_event': "!calendar for events",
         'help_title': "^1Available Commands",
@@ -922,11 +926,15 @@ TRANSLATIONS = {
         'calendar_col_event': "Event",
         'calendar_col_combo': "Combo",
         'calendar_col_req': "Access",
+        'calendar_col_action': "Action",
+        'calendar_btn_signup': "^2Sign up",
+        'calendar_btn_unreg': "^2Joined ^1[X]",
+        'calendar_btn_full': "^1Full",
         'calendar_live': "^2LIVE",
         'calendar_open': "Open",
         'calendar_reg_short': "Reg",
         'calendar_empty': "^3[Calendar] ^7No upcoming scheduled races. Web: ^2lfsrank.com/calendar.php",
-        'calendar_web_hint': "^7Click a row for details | Web: ^2lfsrank.com/calendar.php",
+        'calendar_web_hint': "^7Click ^2Sign up ^7on a race or click a row for details | Web: ^2lfsrank.com/calendar.php",
         'calendar_detail': "^3[Event] ^7{title} | ^6{start_utc} UTC ^7({when})",
         'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
         'calendar_detail_signup': "^7Sign up: ^2!signup {id} ^7| Web: ^2lfsrank.com/calendar.php?event={id}",
@@ -2715,7 +2723,9 @@ def display_table_with_menu(ucid: int, title: str, headers: List[str], data: Lis
     # If 4 cols (Track, Car, Pilot, Time), allocate more to Car/Pilot
     # Total width ~136 (140-4).
     # Default: Even split.
-    if len(headers) == 4:
+    if source_cmd == "!calendar" and len(headers) == 5:
+         col_widths = [18, 46, 24, 24, 24]
+    elif len(headers) == 4:
          # Standard !sr table: Track(6), Car(30), Pilot(20), Time(15) -> Total ~70chars
          # Weights: 0.1, 0.4, 0.3, 0.2
          col_widths = [int((table_w - 4) * 0.15), int((table_w - 4) * 0.45), int((table_w - 4) * 0.25), int((table_w - 4) * 0.15)]
@@ -2740,12 +2750,18 @@ def display_table_with_menu(ucid: int, title: str, headers: List[str], data: Lis
             # Just let InSim truncate or use a larger safe limit like 30
             cell_str = str(cell)[:32]
             # 5. Rows: ID 100 + row*10 + col
+            if source_cmd == "!calendar" and col_idx == 4:
+                btn_style = ISB_LIGHT | ISB_CLICK
+                btn_caption = cell_str
+            else:
+                btn_style = ISB_DARK | ISB_LEFT | ISB_COLOR_SELECTED | ISB_CLICK
+                btn_caption = " " + cell_str
             create_button(
                 start_id + row_idx * 10 + col_idx,
-                ISB_DARK | ISB_LEFT | ISB_COLOR_SELECTED | ISB_CLICK,
+                btn_style,
                 current_x,
                 row_y + row_idx * 5,
-                w - 1, 4, " " + cell_str, ucid, req_i_counter)
+                w - 1, 4, btn_caption, ucid, req_i_counter)
             current_x += w
 
 
@@ -2943,7 +2959,14 @@ def on_button_click(packet: bytes):
         if state and state.get('cmd') == '!calendar':
             events = state.get('events', [])
             if 0 <= row_idx < len(events):
-                show_calendar_event_detail(ucid, events[row_idx])
+                ev = events[row_idx]
+                if col_idx == 4:
+                    uname = STATE.current_race['players'].get(ucid, {}).get('uname', '')
+                    if uname and ev.get('id'):
+                        cmd_signup(ucid, uname, [str(ev['id'])], unregister=bool(ev.get('is_registered')))
+                        show_calendar(ucid, int(state.get('page') or 1))
+                else:
+                    show_calendar_event_detail(ucid, ev)
             return
 
         logging.info(f"TABLE CLICK: ucid={ucid} click_id={click_id} row={row_idx} col={col_idx} cmd={state.get('cmd') if state else 'None'}")
@@ -4230,7 +4253,8 @@ def cmd_signup(ucid: int, uname: str, args: List[str], unregister: bool = False)
         send_message(get_msg('signup_err_generic', ucid), ucid)
 
 def show_calendar(ucid: int, page: int = 1):
-    res = send_to_api('get_scheduled_events', {'page': page, 'limit': 6})
+    uname = STATE.current_race['players'].get(ucid, {}).get('uname', '')
+    res = send_to_api('get_scheduled_events', {'page': page, 'limit': 6, 'uname': uname})
     if not res or res.get('status') != 'success':
         send_message(get_msg('calendar_error', ucid), ucid)
         return
@@ -4247,6 +4271,7 @@ def show_calendar(ucid: int, page: int = 1):
         get_msg('calendar_col_event', ucid),
         get_msg('calendar_col_combo', ucid),
         get_msg('calendar_col_req', ucid),
+        get_msg('calendar_col_action', ucid),
     ]
     data = []
     for ev in events:
@@ -4261,11 +4286,20 @@ def show_calendar(ucid: int, page: int = 1):
             ev_label = f"{champ_name} R{rnd}" if rnd > 0 else champ_name
         else:
             ev_label = f"Event #{ev.get('id', '?')}"
+        max_slots = int(ev.get('max_slots') or 0)
+        reg_count = int(ev.get('reg_count') or 0)
+        if ev.get('is_registered'):
+            action_lbl = get_msg('calendar_btn_unreg', ucid)
+        elif max_slots > 0 and reg_count >= max_slots:
+            action_lbl = get_msg('calendar_btn_full', ucid)
+        else:
+            action_lbl = get_msg('calendar_btn_signup', ucid)
         data.append([
             _format_calendar_countdown(int(ev.get('seconds_until') or 0), str(ev.get('status') or 'scheduled'), ucid),
-            ev_label[:30],
+            ev_label[:28],
             _format_calendar_combo(ev),
             _format_calendar_access(ev, ucid),
+            action_lbl,
         ])
 
     display_table_with_menu(ucid, get_msg('calendar_title', ucid), headers, data, "!calendar", cur_page, total_pages)
