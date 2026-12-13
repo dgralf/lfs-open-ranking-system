@@ -531,14 +531,14 @@ TRANSLATIONS = {
         'calendar_col_combo': "Combo",
         'calendar_col_req': "Acceso",
         'calendar_col_action': "Accion",
-        'calendar_btn_signup': "^2Inscribirse",
+        'calendar_btn_signup': "Inscribirse",
         'calendar_btn_unreg': "^2Inscrito ^1[X]",
         'calendar_btn_full': "^1Completo",
         'calendar_live': "^2EN CURSO",
         'calendar_open': "Libre",
         'calendar_reg_short': "Insc.",
         'calendar_empty': "^3[Calendario] ^7No hay carreras programadas. Web: ^2lfsrank.com/calendar.php",
-        'calendar_web_hint': "^7Pulsa ^2Inscribirse ^7en una carrera o la fila para ver detalles | Web: ^2lfsrank.com/calendar.php",
+        'calendar_web_hint': "^7Pulsa ^2Inscribirse ^7o una fila | ^2lfsrank.com/calendar.php",
         'calendar_detail': "^3[Evento] ^7{title} | ^6{start_utc} UTC ^7({when})",
         'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
         'calendar_detail_signup': "^7Inscribirse: ^2!signup {id} ^7| Web: ^2lfsrank.com/calendar.php?event={id}",
@@ -927,14 +927,14 @@ TRANSLATIONS = {
         'calendar_col_combo': "Combo",
         'calendar_col_req': "Access",
         'calendar_col_action': "Action",
-        'calendar_btn_signup': "^2Sign up",
+        'calendar_btn_signup': "Sign up",
         'calendar_btn_unreg': "^2Joined ^1[X]",
         'calendar_btn_full': "^1Full",
         'calendar_live': "^2LIVE",
         'calendar_open': "Open",
         'calendar_reg_short': "Reg",
         'calendar_empty': "^3[Calendar] ^7No upcoming scheduled races. Web: ^2lfsrank.com/calendar.php",
-        'calendar_web_hint': "^7Click ^2Sign up ^7on a race or click a row for details | Web: ^2lfsrank.com/calendar.php",
+        'calendar_web_hint': "^7Click ^2Sign up ^7or a row | ^2lfsrank.com/calendar.php",
         'calendar_detail': "^3[Event] ^7{title} | ^6{start_utc} UTC ^7({when})",
         'calendar_detail_meta': "^7Combo: ^2{combo} ^7| {meta}",
         'calendar_detail_signup': "^7Sign up: ^2!signup {id} ^7| Web: ^2lfsrank.com/calendar.php?event={id}",
@@ -2737,7 +2737,13 @@ def display_table_with_menu(ucid: int, title: str, headers: List[str], data: Lis
     current_x = base_l + 2
     for i, header in enumerate(headers):
         w = col_widths[i]
-        create_button(60 + i, ISB_DARK | ISB_LEFT | ISB_COLOR_STRING, current_x, 76, w - 1, 4, " " + header[:20], ucid, req_i_counter)
+        if source_cmd == "!calendar" and i == 4:
+            hdr_style = ISB_DARK | ISB_COLOR_TITLE
+            hdr_text = header[:20]
+        else:
+            hdr_style = ISB_DARK | ISB_LEFT | ISB_COLOR_TITLE
+            hdr_text = " " + header[:20]
+        create_button(60 + i, hdr_style, current_x, 76, w - 1, 4, hdr_text, ucid, req_i_counter)
         current_x += w
 
     row_y = 81
@@ -2751,7 +2757,10 @@ def display_table_with_menu(ucid: int, title: str, headers: List[str], data: Lis
             cell_str = str(cell)[:32]
             # 5. Rows: ID 100 + row*10 + col
             if source_cmd == "!calendar" and col_idx == 4:
-                btn_style = ISB_LIGHT | ISB_CLICK
+                if cell_str.startswith("^"):
+                    btn_style = ISB_DARK | ISB_CLICK
+                else:
+                    btn_style = ISB_LIGHT | ISB_CLICK | ISB_COLOR_UNSELECTED
                 btn_caption = cell_str
             else:
                 btn_style = ISB_DARK | ISB_LEFT | ISB_COLOR_SELECTED | ISB_CLICK
@@ -2921,7 +2930,7 @@ def on_button_click(packet: bytes):
                  elif cmd == "!sr": show_records(ucid, new_page)
                  elif cmd == "!teams": show_teams(ucid, new_page)
                  elif cmd == "!nations": show_nations(ucid, new_page)
-                 elif cmd == "!calendar": show_calendar(ucid, new_page)
+                 elif cmd == "!calendar": show_calendar(ucid, new_page, silent=True)
                  elif cmd == "!help": cmd_help(ucid, new_page)
                  elif cmd == "!admin_categories": show_admin_categories(ucid, new_page)
         return
@@ -2964,7 +2973,7 @@ def on_button_click(packet: bytes):
                     uname = STATE.current_race['players'].get(ucid, {}).get('uname', '')
                     if uname and ev.get('id'):
                         cmd_signup(ucid, uname, [str(ev['id'])], unregister=bool(ev.get('is_registered')))
-                        show_calendar(ucid, int(state.get('page') or 1))
+                        show_calendar(ucid, int(state.get('page') or 1), silent=True)
                 else:
                     show_calendar_event_detail(ucid, ev)
             return
@@ -4252,7 +4261,7 @@ def cmd_signup(ucid: int, uname: str, args: List[str], unregister: bool = False)
     else:
         send_message(get_msg('signup_err_generic', ucid), ucid)
 
-def show_calendar(ucid: int, page: int = 1):
+def show_calendar(ucid: int, page: int = 1, silent: bool = False):
     uname = STATE.current_race['players'].get(ucid, {}).get('uname', '')
     res = send_to_api('get_scheduled_events', {'page': page, 'limit': 6, 'uname': uname})
     if not res or res.get('status') != 'success':
@@ -4278,7 +4287,7 @@ def show_calendar(ucid: int, page: int = 1):
         title = str(ev.get('title') or '').strip()
         champ_name = str(ev.get('championship_name') or '').strip()
         rnd = int(ev.get('round_number') or 0)
-        if rnd > 0 and title and not title.upper().startswith(f"R{rnd}"):
+        if rnd > 0 and title and not title.upper().startswith((f"R{rnd}", f"ROUND {rnd}", f"RONDA {rnd}")):
             ev_label = f"R{rnd} {title}"
         elif title:
             ev_label = title
@@ -4305,7 +4314,8 @@ def show_calendar(ucid: int, page: int = 1):
     display_table_with_menu(ucid, get_msg('calendar_title', ucid), headers, data, "!calendar", cur_page, total_pages)
     if ucid in PAGE_STATE:
         PAGE_STATE[ucid]['events'] = events
-    send_message(get_msg('calendar_web_hint', ucid), ucid)
+    if not silent:
+        send_message(get_msg('calendar_web_hint', ucid), ucid)
 
 def _cfg_bool(key: str, default: bool = True) -> bool:
     val = STATE.config.get(key, default)
