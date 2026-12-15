@@ -15,15 +15,16 @@ import hashlib
 import ipaddress
 import json
 import logging
+import math
 import os
 import socket
 import sqlite3
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
@@ -35,6 +36,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 SPEC_VERSION = "lfs-ors/1.0"
 RATING_ENGINE = "ors-elo/1.0"
 TRUST_WEIGHTS = {0: 0.25, 1: 0.75, 2: 1.0, 3: 1.0}
+MAX_HTTP_BYTES = 2 * 1024 * 1024
+MAX_REDIRECTS = 3
+MAX_PAGES_PER_SYNC = 20
+MAX_EVENTS_PER_PAGE = 250
+MAX_RESULTS_PER_EVENT = 80
+ALLOWED_EVENT_TYPES = {"unranked", "sprint", "standard", "league"}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -80,6 +87,11 @@ def load_or_create_identity(path: str) -> Tuple[Ed25519PrivateKey, str]:
         ).hex()
         with open(path, "w", encoding="utf-8") as f:
             json.dump({"private_key_hex": priv_bytes.hex(), "public_key_hex": pub_hex}, f, indent=2)
+        if os.name != "nt":
+            try:
+                os.chmod(path, 0o600)
+            except OSError:
+                pass
     pub_hex = priv.public_key().public_bytes(
         serialization.Encoding.Raw,
         serialization.PublicFormat.Raw,
@@ -130,13 +142,30 @@ def verify_signed_attestation_bundle(bundle: Optional[Dict[str, Any]]) -> Option
         return False
 
 
-def is_public_http_url(url: str) -> bool:
+def _is_disallowed_ip(ip_obj: Any) -> bool:
+    if (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+        or ip_obj.is_unspecified
+    ):
+        return True
+    mapped = getattr(ip_obj, "ipv4_mapped", None)
+    if mapped is not None:
+        return _is_disallowed_ip(mapped)
+    return False
+
+
+def is_public_http_url(url: str, require_https: bool = False) -> bool:
     """Blocks non-HTTP(S), localhost, loopback, private, link-local, and reserved IPs (SSRF guard)."""
     try:
         parsed = urlparse(url)
     except Exception:
         return False
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+    allowed_schemes = ("https",) if require_https else ("http", "https")
+    if parsed.scheme not in allowed_schemes or not parsed.hostname:
         return False
     host = parsed.hostname.strip().lower()
     if host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local") or host.endswith(".internal"):
@@ -153,16 +182,30 @@ def is_public_http_url(url: str) -> bool:
             ip_obj = ipaddress.ip_address(ip_str)
         except ValueError:
             return False
-        if (
-            ip_obj.is_private
-            or ip_obj.is_loopback
-            or ip_obj.is_link_local
-            or ip_obj.is_multicast
-            or ip_obj.is_reserved
-            or ip_obj.is_unspecified
-        ):
+        if _is_disallowed_ip(ip_obj):
             return False
     return True
+
+
+class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Validates every HTTP redirect target against SSRF and caps hops."""
+
+    def __init__(self, require_https: bool = False, allow_private: bool = False) -> None:
+        self.require_https = require_https
+        self.allow_private = allow_private
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        count = getattr(req, "_redirect_count", 0) + 1
+        if count > MAX_REDIRECTS:
+            raise urllib.error.HTTPError(newurl, 403, "Too many redirects", headers, None)
+        if not self.allow_private and not is_public_http_url(newurl, require_https=self.require_https):
+            raise urllib.error.HTTPError(newurl, 403, f"Blocked unsafe redirect target: {newurl}", headers, None)
+        if self.allow_private and self.require_https and urlparse(newurl).scheme != "https":
+            raise urllib.error.HTTPError(newurl, 403, f"Blocked non-HTTPS redirect target: {newurl}", headers, None)
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None:
+            new_req._redirect_count = count
+        return new_req
 
 
 def verify_well_known_domain(domain_url: str, expected_pubkey_hex: str, timeout: int = 8) -> bool:
@@ -170,11 +213,13 @@ def verify_well_known_domain(domain_url: str, expected_pubkey_hex: str, timeout:
     if not domain_url or not is_hex_len(expected_pubkey_hex, 64):
         return False
     base = domain_url.rstrip("/")
-    if not is_public_http_url(base):
+    if not is_public_http_url(base, require_https=True):
         return False
     try:
-        data = http_get_json(f"{base}/.well-known/lfs-ors.json", timeout=timeout)
+        data = http_get_json(f"{base}/.well-known/lfs-ors.json", timeout=timeout, require_https=True)
     except Exception:
+        return False
+    if not isinstance(data, dict):
         return False
     exp = expected_pubkey_hex.lower()
     pk = str(data.get("public_key") or "").strip().lower()
@@ -293,18 +338,37 @@ def evaluate_server_trust(
 
 def verify_event_signature(event: Dict[str, Any]) -> Optional[bool]:
     """
-    Returns True if Ed25519 signature verifies over canonical RaceEvent v1 payload,
-    False if signature/pubkey is present and invalid,
+    Returns True if canonical event_id (if present) and Ed25519 signature verify over RaceEvent v1 payload,
+    False if signature/pubkey/event_id is malformed or invalid,
     or None if the historical record has no Ed25519 server_pubkey/signature attached.
     """
-    pub_hex = event.get("server_pubkey")
-    sig_hex = event.get("signature")
-    if not is_hex_len(pub_hex, 64) or not is_hex_len(sig_hex, 128):
+    if not isinstance(event, dict):
+        return False
+
+    body_for_hash = {k: v for k, v in event.items() if k not in ("event_id", "signature", "seq_id")}
+    computed_id = hashlib.sha256(canonical_json(body_for_hash)).hexdigest()
+    alt_body = {k: v for k, v in event.items() if k not in ("event_id", "signature")}
+    alt_id = hashlib.sha256(canonical_json(alt_body)).hexdigest()
+
+    claimed_id = str(event.get("event_id") or "").strip().lower()
+    if claimed_id:
+        if not is_hex_len(claimed_id, 64) or claimed_id not in (computed_id, alt_id):
+            return False
+
+    pub_hex = str(event.get("server_pubkey") or "").strip().lower()
+    sig_hex = str(event.get("signature") or "").strip().lower()
+    if not pub_hex and not sig_hex:
         return None
+    if not is_hex_len(pub_hex, 64) or not is_hex_len(sig_hex, 128):
+        return False
     try:
         pub = Ed25519PublicKey.from_public_bytes(bytes.fromhex(pub_hex))
-        payload = {k: v for k, v in event.items() if k != "signature"}
-        pub.verify(bytes.fromhex(sig_hex), canonical_json(payload))
+        payload_no_seq = {k: v for k, v in event.items() if k not in ("signature", "seq_id")}
+        payload_with_seq = {k: v for k, v in event.items() if k != "signature"}
+        try:
+            pub.verify(bytes.fromhex(sig_hex), canonical_json(payload_no_seq))
+        except InvalidSignature:
+            pub.verify(bytes.fromhex(sig_hex), canonical_json(payload_with_seq))
         return True
     except (InvalidSignature, ValueError):
         return False
@@ -356,18 +420,97 @@ def init_db(db_path: str) -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS sync_state (
             peer_url TEXT PRIMARY KEY,
             last_seq_id INTEGER NOT NULL DEFAULT 0,
+            last_cursor TEXT NOT NULL DEFAULT '',
             last_sync_utc TEXT
         )
         """
     )
+    try:
+        cur.execute("ALTER TABLE sync_state ADD COLUMN last_cursor TEXT NOT NULL DEFAULT ''")
+    except sqlite3.OperationalError:
+        pass
     conn.commit()
     return conn
 
 
-def store_event(conn: sqlite3.Connection, event: Dict[str, Any], source_peer: str) -> bool:
+def validate_event_bounds(event: Dict[str, Any]) -> bool:
+    """Validates structural, weight, uniqueness, and timestamp sanity bounds on an external RaceEvent."""
+    results = event.get("results")
+    if not isinstance(results, list) or not (1 <= len(results) <= MAX_RESULTS_PER_EVENT):
+        return False
+
+    seen_unames = set()
+    for entry in results:
+        if not isinstance(entry, dict):
+            return False
+        uname = str(entry.get("uname") or "").strip()
+        if not uname or len(uname) > 32:
+            return False
+        uname_l = uname.lower()
+        if uname_l in seen_unames:
+            return False
+        seen_unames.add(uname_l)
+        car = str(entry.get("car") or "UNK").strip()
+        if len(car) > 32:
+            return False
+        if "position" in entry and entry.get("position") is not None:
+            try:
+                pos = int(entry["position"])
+            except (TypeError, ValueError):
+                return False
+            if not (1 <= pos <= 100):
+                return False
+
+    track = str(event.get("track") or "").strip()
+    if not track or len(track) > 16:
+        return False
+    srv_name = str(event.get("server_name") or "").strip()
+    if len(srv_name) > 64:
+        return False
+
+    ev_type = str(event.get("event_type") or "standard").strip().lower()
+    if ev_type not in ALLOWED_EVENT_TYPES:
+        return False
+
+    try:
+        rw = float(event.get("race_weight", 1.0))
+    except (TypeError, ValueError):
+        return False
+    if not math.isfinite(rw) or not (0.0 <= rw <= 2.0):
+        return False
+
+    ts_ep = _parse_utc_epoch(event.get("timestamp_utc"))
+    if ts_ep is None:
+        return False
+    now_ep = datetime.now(timezone.utc).timestamp()
+    min_ep = datetime(2003, 1, 1, tzinfo=timezone.utc).timestamp()
+    if ts_ep < min_ep or ts_ep > (now_ep + 86400.0):
+        return False
+    return True
+
+
+def store_event(
+    conn: sqlite3.Connection,
+    event: Dict[str, Any],
+    source_peer: str,
+    require_signature: bool = True,
+    allowed_pubkeys: Optional[set] = None,
+) -> bool:
     sig_state = verify_event_signature(event)
     if sig_state is False:
-        logging.warning("Rejected event %s: invalid Ed25519 signature", event.get("event_id"))
+        logging.warning("Rejected event %s: invalid Ed25519 signature or hash", event.get("event_id"))
+        return False
+    if require_signature and sig_state is not True:
+        logging.warning("Rejected unsigned event %s from %s (strict Ed25519 mode)", event.get("event_id"), source_peer)
+        return False
+    if allowed_pubkeys is not None:
+        pub_norm = str(event.get("server_pubkey") or "").strip().lower()
+        allowed_norm = {str(k).strip().lower() for k in allowed_pubkeys}
+        if pub_norm not in allowed_norm:
+            logging.warning("Rejected event %s: server_pubkey not listed in %s/.well-known/lfs-ors.json", event.get("event_id"), source_peer)
+            return False
+    if not validate_event_bounds(event):
+        logging.warning("Rejected event %s from %s: failed sanity bounds", event.get("event_id"), source_peer)
         return False
 
     results = event.get("results")
@@ -404,17 +547,135 @@ def store_event(conn: sqlite3.Connection, event: Dict[str, Any], source_peer: st
     return cur.rowcount > 0
 
 
-def http_get_json(url: str, timeout: int = 15) -> Dict[str, Any]:
+def http_get_json(url: str, timeout: int = 15, require_https: bool = False, allow_private: bool = False) -> Any:
+    if not allow_private and not is_public_http_url(url, require_https=require_https):
+        raise ValueError(f"Blocked unsafe URL: {url}")
+    if allow_private and require_https and urlparse(url).scheme != "https":
+        raise ValueError(f"Blocked non-HTTPS URL: {url}")
     req = urllib.request.Request(
         url,
         headers={"Accept": "application/json", "User-Agent": "LFS-ORS-Validator/1.0"},
         method="GET",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    opener = urllib.request.build_opener(SafeRedirectHandler(require_https=require_https, allow_private=allow_private))
+    with opener.open(req, timeout=timeout) as resp:
+        raw = resp.read(MAX_HTTP_BYTES + 1)
+    if len(raw) > MAX_HTTP_BYTES:
+        raise ValueError("HTTP response exceeded 2 MB safety limit")
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, (dict, list)):
+        raise ValueError("Expected JSON object or array")
+    return data
 
 
-def sync_from_peer(conn: sqlite3.Connection, peer_url: str) -> Dict[str, int]:
+def discover_well_known_feed(domain_or_url: str, timeout: int = 10) -> Dict[str, Any]:
+    raw = str(domain_or_url or "").strip()
+    if not raw.startswith(("http://", "https://")):
+        raw = f"https://{raw}"
+    raw = raw.rstrip("/")
+    if raw.endswith("/.well-known/lfs-ors.json"):
+        wk_url = raw
+        domain_base = raw[: -len("/.well-known/lfs-ors.json")]
+    else:
+        domain_base = raw
+        wk_url = f"{domain_base}/.well-known/lfs-ors.json"
+
+    if not is_public_http_url(wk_url, require_https=True):
+        raise ValueError(f"Blocked non-public or non-HTTPS discovery URL: {wk_url}")
+    wk = http_get_json(wk_url, timeout=timeout, require_https=True)
+    if not isinstance(wk, dict):
+        raise ValueError(f"Malformed discovery JSON at {wk_url}")
+
+    allowed_pubkeys = set()
+    pk = str(wk.get("public_key") or "").strip().lower()
+    if is_hex_len(pk, 64):
+        allowed_pubkeys.add(pk)
+    if isinstance(wk.get("public_keys"), list):
+        for item in wk["public_keys"]:
+            p2 = str(item or "").strip().lower()
+            if is_hex_len(p2, 64):
+                allowed_pubkeys.add(p2)
+    if not allowed_pubkeys:
+        raise ValueError(f"No valid 64-hex public_key published at {wk_url}")
+
+    feed_url = str(wk.get("feed_url") or "").strip()
+    if not feed_url or not is_public_http_url(feed_url, require_https=True):
+        raise ValueError(f"Missing or invalid public https feed_url at {wk_url}")
+
+    return {
+        "domain": domain_base,
+        "name": str(wk.get("name") or urlparse(domain_base).hostname or domain_base),
+        "feed_url": feed_url,
+        "allowed_pubkeys": allowed_pubkeys,
+    }
+
+
+def sync_from_feed(conn: sqlite3.Connection, domain_or_url: str, require_signature: bool = True) -> Dict[str, Any]:
+    meta = discover_well_known_feed(domain_or_url)
+    domain_base = meta["domain"]
+    feed_url = meta["feed_url"]
+    allowed_pubkeys = meta["allowed_pubkeys"]
+    cur = conn.cursor()
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    cur.execute("SELECT last_seq_id, last_cursor FROM sync_state WHERE peer_url = ?", (domain_base,))
+    row = cur.fetchone()
+    if row:
+        cursor = str(row["last_cursor"] or "")
+        if not cursor and int(row["last_seq_id"] or 0) > 0:
+            cursor = str(int(row["last_seq_id"]))
+    else:
+        cursor = ""
+
+    inserted = 0
+    seen = 0
+    rejected = 0
+    seen_cursors = {cursor}
+    pages = 0
+    while pages < MAX_PAGES_PER_SYNC:
+        pages += 1
+        sep = "&" if "?" in feed_url else "?"
+        page_url = f"{feed_url}{sep}after={quote(cursor)}&limit=100"
+        ev_resp = http_get_json(page_url, timeout=15, require_https=True)
+        if not isinstance(ev_resp, dict):
+            break
+        events = ev_resp.get("events", [])
+        if not isinstance(events, list) or not events:
+            break
+        for ev in events[:MAX_EVENTS_PER_PAGE]:
+            seen += 1
+            if store_event(conn, ev, domain_base, require_signature=require_signature, allowed_pubkeys=allowed_pubkeys):
+                inserted += 1
+            else:
+                rejected += 1
+        next_raw = ev_resp.get("next_cursor")
+        if next_raw is None:
+            next_raw = ev_resp.get("next_after_id")
+        next_cursor = str(next_raw) if next_raw is not None else cursor
+        if not next_cursor or next_cursor == cursor or next_cursor in seen_cursors:
+            break
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+        if not ev_resp.get("has_more"):
+            break
+
+    last_num = int(cursor) if cursor.isdigit() else 0
+    cur.execute(
+        "INSERT OR REPLACE INTO sync_state (peer_url, last_seq_id, last_cursor, last_sync_utc) VALUES (?, ?, ?, ?)",
+        (domain_base, last_num, cursor, now_utc),
+    )
+    conn.commit()
+    return {
+        "domain": domain_base,
+        "feed_url": feed_url,
+        "events_seen": seen,
+        "events_inserted": inserted,
+        "events_rejected": rejected,
+        "cursor": cursor,
+    }
+
+
+def sync_from_peer(conn: sqlite3.Connection, peer_url: str, require_signature: bool = True) -> Dict[str, int]:
     peer = peer_url.rstrip("/")
     cur = conn.cursor()
 
@@ -461,18 +722,24 @@ def sync_from_peer(conn: sqlite3.Connection, peer_url: str) -> Dict[str, int]:
 
     inserted = 0
     seen = 0
-    while True:
+    seen_ids = {after_id}
+    pages = 0
+    while pages < MAX_PAGES_PER_SYNC:
+        pages += 1
         ev_resp = http_get_json(f"{peer}/api/v1/federation/events?after_id={after_id}&limit=100")
-        events = ev_resp.get("events", [])
-        if not events:
+        if not isinstance(ev_resp, dict):
             break
-        for ev in events:
+        events = ev_resp.get("events", [])
+        if not isinstance(events, list) or not events:
+            break
+        for ev in events[:MAX_EVENTS_PER_PAGE]:
             seen += 1
-            if store_event(conn, ev, peer):
+            if store_event(conn, ev, peer, require_signature=require_signature):
                 inserted += 1
         next_id = int(ev_resp.get("next_after_id", after_id))
-        if next_id <= after_id:
+        if next_id <= after_id or next_id in seen_ids:
             break
+        seen_ids.add(next_id)
         after_id = next_id
         if not ev_resp.get("has_more"):
             break
@@ -832,10 +1099,20 @@ def run_self_test() -> None:
         tampered["track"] = "FE1"
         assert verify_event_signature(tampered) is False
 
+        # Unsigned event must be rejected by default (strict Ed25519), accepted only when opted in
+        unsigned_body = {k: v for k, v in ev1.items() if k not in ("server_pubkey", "signature", "event_id")}
+        unsigned_ev = dict(unsigned_body, event_id=compute_event_id(unsigned_body))
+        assert verify_event_signature(unsigned_ev) is None
+
         conn = init_db(db_path)
         assert store_event(conn, ev1, "self-test") is True
         assert store_event(conn, ev2, "self-test") is True
         assert store_event(conn, tampered, "self-test") is False
+        assert store_event(conn, unsigned_ev, "self-test") is False
+        assert store_event(conn, ev2, "self-test", allowed_pubkeys={pub_a}) is False
+        unsigned_legacy_db = init_db(os.path.join(tmp, "legacy_test.db"))
+        assert store_event(unsigned_legacy_db, unsigned_ev, "self-test", require_signature=False) is True
+        unsigned_legacy_db.close()
 
         events = load_events(conn)
         assert len(events) == 2
@@ -915,11 +1192,98 @@ def run_self_test() -> None:
         tampered_bundle = dict(bundle, payload={"spec": SPEC_VERSION, "validators": [], "servers": []})
         assert verify_signed_attestation_bundle(tampered_bundle) is False
 
+        # Test 6: Security bounds + SSRF redirect checks
+        bad_weight_ev = sign_event(
+            {
+                "prev_event_id": "GENESIS",
+                "timestamp_utc": "2026-12-12T14:00:00Z",
+                "server_name": "SecSrv",
+                "track": "BL1",
+                "event_type": "standard",
+                "race_weight": 999.0,
+                "results": [{"uname": "alice", "car": "XFG", "position": 1}, {"uname": "bob", "car": "XFG", "position": 2}],
+            },
+            priv_a,
+            pub_a,
+        )
+        assert store_event(conn, bad_weight_ev, "sec-test") is False
+
+        future_ev = sign_event(
+            {
+                "prev_event_id": "GENESIS",
+                "timestamp_utc": "2099-01-01T00:00:00Z",
+                "server_name": "SecSrv",
+                "track": "BL1",
+                "event_type": "standard",
+                "race_weight": 1.0,
+                "results": [{"uname": "alice", "car": "XFG", "position": 1}, {"uname": "bob", "car": "XFG", "position": 2}],
+            },
+            priv_a,
+            pub_a,
+        )
+        assert store_event(conn, future_ev, "sec-test") is False
+
+        dup_driver_ev = sign_event(
+            {
+                "prev_event_id": "GENESIS",
+                "timestamp_utc": "2026-12-12T14:10:00Z",
+                "server_name": "SecSrv",
+                "track": "BL1",
+                "event_type": "standard",
+                "race_weight": 1.0,
+                "results": [{"uname": "alice", "car": "XFG", "position": 1}, {"uname": "ALICE", "car": "XFG", "position": 2}],
+            },
+            priv_a,
+            pub_a,
+        )
+        assert store_event(conn, dup_driver_ev, "sec-test") is False
+
+        huge_grid_ev = sign_event(
+            {
+                "prev_event_id": "GENESIS",
+                "timestamp_utc": "2026-12-12T14:20:00Z",
+                "server_name": "SecSrv",
+                "track": "BL1",
+                "event_type": "standard",
+                "race_weight": 1.0,
+                "results": [{"uname": f"drv{i}", "car": "XFG", "position": i + 1} for i in range(85)],
+            },
+            priv_a,
+            pub_a,
+        )
+        assert store_event(conn, huge_grid_ev, "sec-test") is False
+
+        assert is_public_http_url("http://127.0.0.1/x") is False
+        assert is_public_http_url("http://[::ffff:127.0.0.1]/x") is False
+        assert is_public_http_url("http://169.254.169.254/latest/meta-data") is False
+        assert is_public_http_url("http://lfsrank.com", require_https=True) is False
+
+        redir_handler = SafeRedirectHandler(require_https=True)
+        dummy_req = urllib.request.Request("https://example.org/feed")
+        for unsafe_target in (
+            "http://127.0.0.1/admin",
+            "http://169.254.169.254/latest/meta-data",
+            "http://lfsrank.com/downgrade",
+        ):
+            blocked = False
+            try:
+                redir_handler.redirect_request(dummy_req, None, 302, "Found", {}, unsafe_target)
+            except urllib.error.HTTPError:
+                blocked = True
+            assert blocked is True
+
         conn.close()
-        print("SELF-TEST PASSED (ELO + 5 Automated Trust/Anti-Sybil/Signature Checks):", {"global": g_map, "server_a": a_map, "server_b": b_map})
+        print("SELF-TEST PASSED (ELO + 6 Automated Trust/Anti-Sybil/Signature/Security Checks):", {"global": g_map, "server_a": a_map, "server_b": b_map})
 
 
-def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) -> None:
+def serve_node(
+    db_path: str,
+    identity_path: str,
+    port: int,
+    peers: List[str],
+    feeds: Optional[List[str]] = None,
+    require_signature: bool = True,
+) -> None:
     try:
         from aiohttp import web
         import asyncio
@@ -1011,10 +1375,16 @@ def serve_node(db_path: str, identity_path: str, port: int, peers: List[str]) ->
         while True:
             for p in peers:
                 try:
-                    stats = sync_from_peer(conn, p)
-                    logging.info("Synced %s: %s", p, stats)
+                    stats = sync_from_peer(conn, p, require_signature=require_signature)
+                    logging.info("Synced peer %s: %s", p, stats)
                 except Exception as exc:
-                    logging.warning("Sync error for %s: %s", p, exc)
+                    logging.warning("Sync error for peer %s: %s", p, exc)
+            for fd in (feeds or []):
+                try:
+                    stats = sync_from_feed(conn, fd, require_signature=require_signature)
+                    logging.info("Synced feed %s: %s", fd, stats)
+                except Exception as exc:
+                    logging.warning("Sync error for feed %s: %s", fd, exc)
             await asyncio.sleep(60)
 
     async def on_startup(app):
@@ -1046,11 +1416,17 @@ def main():
     parser.add_argument("--sync-once", action="store_true", help="Sync from peers once and compute Global + Per-Server ELO")
     parser.add_argument("--serve", action="store_true", help="Run HTTP federation & rating server")
     parser.add_argument("--port", type=int, default=8081, help="HTTP port for --serve")
-    parser.add_argument("--peers", nargs="*", default=["https://lfsrank.com"], help="Federation peer base URLs")
+    parser.add_argument("--peers", nargs="*", default=None, help="Federation peer base URLs")
+    parser.add_argument("--feeds", nargs="*", default=None, help="Self-signed publisher domains/URLs exposing /.well-known/lfs-ors.json")
+    parser.add_argument("--allow-unsigned-legacy", action="store_true", help="Allow historical unsigned events without Ed25519 signature (disabled by default)")
     parser.add_argument("--db", default="federated_ledger.db", help="SQLite ledger file path")
     parser.add_argument("--identity", default="validator_identity.json", help="Ed25519 validator identity file")
     parser.add_argument("--zinc-api", default=None, help="Optional ZINC base API URL (e.g. https://lfspla.net/api/v1/zinc)")
     args = parser.parse_args()
+
+    require_signature = not args.allow_unsigned_legacy
+    feeds = list(args.feeds or [])
+    peers = list(args.peers) if args.peers is not None else ([] if feeds else ["https://lfsrank.com"])
 
     if args.self_test:
         run_self_test()
@@ -1059,13 +1435,16 @@ def main():
     if args.sync_once:
         priv, pub_hex = load_or_create_identity(args.identity)
         conn = init_db(args.db)
-        for p in args.peers:
-            stats = sync_from_peer(conn, p)
-            print(f"Synced {p}: {stats}")
+        for p in peers:
+            stats = sync_from_peer(conn, p, require_signature=require_signature)
+            print(f"Synced peer {p}: {stats}")
+        for fd in feeds:
+            stats = sync_from_feed(conn, fd, require_signature=require_signature)
+            print(f"Synced feed {fd}: {stats}")
 
         if args.zinc_api:
             zinc_events = pull_zinc_races(args.zinc_api, priv, pub_hex)
-            added = sum(1 for ev in zinc_events if store_event(conn, ev, args.zinc_api))
+            added = sum(1 for ev in zinc_events if store_event(conn, ev, args.zinc_api, require_signature=require_signature))
             print(f"Pulled {len(zinc_events)} ZINC races ({added} new)")
 
         events = load_events(conn)
@@ -1083,7 +1462,7 @@ def main():
         return
 
     if args.serve:
-        serve_node(args.db, args.identity, args.port, args.peers)
+        serve_node(args.db, args.identity, args.port, peers, feeds=feeds, require_signature=require_signature)
         return
 
     parser.print_help()

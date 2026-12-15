@@ -6,18 +6,19 @@
 
 ---
 
-## 1. Design Principles (Two-Layer Decentralized Model)
+## 1. Design Principles (ATProto-Style Two-Layer Decentralized Model)
 
-LFS Open Ranking System separates **neutral race history** from **rating formulas** so that any Live for Speed (LFS) community can participate without giving up control of its InSim, rules, or local ranking system:
+LFS Open Ranking System separates **neutral, self-signed race history** from **indexing and rating formulas**, so any Live for Speed (LFS) portal, league, or server community can participate without central lock-in or extra validator infrastructure:
 
-1. **Layer 1 — Decentralized Event Ledger (`RaceEvent v1`)**
-   - Participating servers (or their validators) publish immutable, Ed25519-signed `RaceEvent v1` JSON records.
-   - Server-owned **Validator Nodes** replicate events peer-to-peer over HTTP (`GET /api/v1/federation/*`) and store a full, locally verifiable copy (SQLite, MySQL, or PostgreSQL).
-   - There is **no central database lock-in** and **no cryptocurrency/mining/PoW**: if any single portal goes offline, every validator retains the complete verifiable history.
+1. **Layer 1 — Self-Signed Append-Only Feeds (`/.well-known/lfs-ors.json` + `RaceEvent v1`)**
+   - Communities with their own domain publish a static discovery document at `https://<domain>/.well-known/lfs-ors.json` listing their Ed25519 public key(s) and `feed_url`.
+   - They expose a single read-only, append-only HTTP JSON feed (`GET <feed_url>?after=<cursor>&limit=100`) returning Ed25519-signed `RaceEvent v1` records.
+   - **No validator node to run or monitor**, no hub-issued registration tokens required, and no central database lock-in.
+   - Single LFS game servers without their own web domain can optionally publish via `POST /api/api_ingest.php` or the reference bot/launcher to an indexer such as `lfsrank.com`, which signs and exposes them on its own feed.
 
-2. **Layer 2 — Rating Engines (Per-Server Freedom + Global Standard)**
-   - **Per-Server Rating (100% Free):** Every community keeps full freedom over its own rules and local ranking (e.g., Safety Rating + Points, league standings, custom K-factor, or a server-scoped ELO computed over its own events).
-   - **Global Standard ELO (`ors-elo/1.0`):** A pure, deterministic function over all verified `RaceEvent v1` records from trusted servers. Because it is deterministic, any validator in any language computes the **exact same Global ELO** (overall and per car class), and future rating versions (e.g. Glicko-2) can be replayed cleanly from the same signed event log.
+2. **Layer 2 — Independent Portals & Rating Engines (`ors-elo/1.0`, Glicko-2, TrueSkill, Safety Rating, Custom)**
+   - Any portal or community indexer (`lfsrank.com` or any third-party community portal) chooses which `/.well-known/lfs-ors.json` feeds to index, how to weight or filter them (e.g. broad global board vs. clean-racing/league-only feeds), and which rating system to compute on top.
+   - **`ors-elo/1.0`** provides a pure, deterministic baseline over verified `RaceEvent v1` records so multiple portals running it agree on identical numbers.
 
 ---
 
@@ -54,54 +55,77 @@ LFS Open Ranking System separates **neutral race history** from **rating formula
 ```
 
 ### Field Notes
-- **Algorithms:** Ed25519 (32-byte private seed -> 64-hex raw public key; 64-byte detached signature -> 128-hex string) and SHA-256.
-- **Canonical signing target:** UTF-8 JSON with sorted keys and compact separators (`json.dumps(payload, sort_keys=True, separators=(',', ':'))`) excluding `"signature"` and `"event_id"` when computing `event_id = sha256(canonical_bytes)`. When posting directly to `/api/api_ingest.php`, `X-Signature` signs the exact raw HTTP request body bytes.
+- **Algorithms & Strict Verification:** Ed25519 (32-byte private seed -> 64-hex raw public key; 64-byte detached signature -> 128-hex string) and SHA-256. Federated feeds and compliant crawlers **require valid Ed25519 signatures by default** (`unsigned` or tampered events are rejected; legacy unsigned archival imports require explicit `--allow-unsigned-legacy` opt-in).
+- **Canonical signing target:** UTF-8 JSON with sorted keys and compact separators (`json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False)`) excluding `"signature"`, `"event_id"`, and pagination `"seq_id"` when computing `event_id = sha256(canonical_bytes)`, and excluding `"signature"` and `"seq_id"` when computing `"signature"`.
 - **`event_type` & `race_weight`:**
   - `"unranked"` (`0.0`): Recorded in history/PBs without changing Global ELO (ideal for fun/novelty combos).
   - `"sprint"` (`0.5`): Short casual/pick-up sprints.
   - `"standard"` (`1.0`): Normal ranked races (default).
   - `"league"` (`1.5`): Scheduled championship/endurance events.
 - **DNF convention:** `dnf: true` or `total_time_ms: 0` represents a Did Not Finish.
-- **Optional driver metadata:** `country` (2-letter ISO-3166-1 alpha-2 code, e.g. `"ES"`) and `team` (team name/tag) are completely optional (`null` or omitted if a server does not track them). When present, validators automatically aggregate **Global Team** and **Global Nation** standings from the same `RaceEvent v1` feed.
+- **Optional driver metadata:** `country` (2-letter ISO-3166-1 alpha-2 code, e.g. `"ES"`) and `team` (team name/tag) are completely optional (`null` or omitted if a server does not track them). When present, portals/indexers can aggregate **Global Team** and **Global Nation** standings from the same `RaceEvent v1` feed.
 
 ---
 
-## 3. Flexible Ingestion Modes (Zero-Friction Onboarding)
+## 3. Minimal Publisher Contract (`/.well-known/lfs-ors.json` + Append-Only Feed)
 
-Servers can join the network in whichever way fits their stack:
+A community with an existing website/database does **not** need to run a validator daemon or modify its InSim. It only exposes **two read-only HTTP JSON endpoints**:
 
-1. **Pull Adapter (Zero Code on Server Side):**
-   - For communities that already expose a public REST API (such as ZINC's `/api/v1/zinc/races`), a validator periodically fetches confirmed races, filters out excluded/unranked combos, normalizes them into `RaceEvent v1`, and signs/replicates them with the community's permission.
-2. **Push HTTP (`POST /api/api_ingest.php`):**
-   - Custom InSim backends (Python, C#, TypeScript, Go, PHP) keep their private key locally, redeem an invite token once (`redeem_server_token`), and push signed JSON results (`process_race_results`).
-3. **Optional Reference Bot (`bot-client/`):**
-   - Turnkey Python InSim daemon for server owners who want out-of-the-box race/voting/stats automation.
+1. **Domain Discovery (`GET https://<domain>/.well-known/lfs-ors.json`):**
+   ```json
+   {
+     "spec": "lfs-ors/1.0",
+     "name": "Example LFS Community",
+     "public_key": "<64-hex Ed25519 public key>",
+     "public_keys": ["<64-hex Ed25519 public key>"],
+     "feed_url": "https://example.org/api/lfs-ors/events"
+   }
+   ```
+   Publishing this under `/.well-known/lfs-ors.json` binds the Ed25519 signing key(s) directly to the domain via DNS + TLS. Indexers reject any event whose `server_pubkey` is not listed there.
+
+2. **Append-Only Event Feed (`GET <feed_url>?after=<cursor>&limit=100`):**
+   ```json
+   {
+     "spec": "lfs-ors/1.0",
+     "next_cursor": "280",
+     "has_more": false,
+     "events": [ /* signed RaceEvent v1 objects */ ]
+   }
+   ```
+   - `after` may be an integer ID, timestamp, or opaque string cursor; portals store `next_cursor` and poll incrementally.
+
+### Other Participation Modes
+- **Single Game Server without a Website (`POST /api/api_ingest.php`):** Standalone server admins can redeem an invite token once (`redeem_server_token`) or use the Windows Host Launcher / `bot-client/` so an indexer such as `lfsrank.com` hosts and signs their race history.
+- **Optional Full Validator / Indexer (`validator-node/validator_v1.py`):** Only needed if an operator wants to crawl multiple feeds/peers into a local SQLite ledger and serve ratings independently.
 
 ---
 
-## 4. Federation HTTP Endpoints (Symmetric Across All Validators)
+## 4. Federation HTTP Endpoints (`lfsrank.com` Reference Feed & Optional Peers)
 
-Every validator exposes read-only JSON endpoints under `/api/v1/federation/`:
+`lfsrank.com` and reference validator nodes expose read-only JSON discovery and feed endpoints:
 
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/federation/info` | Validator identity, Ed25519 public key, `endpoint_url`, trust tier, event/server/validator counts, supported rating engines (`ors-elo/1.0`, `per-server`). |
-| `GET` | `/api/v1/federation/events?after_id=0&limit=50` | Paginated `RaceEvent v1` feed ordered by `seq_id ASC` (`limit` 1..200, optional `server_id` filter). |
-| `GET` | `/api/v1/federation/attestations` | Public validator & server trust metadata (`trust_level`, `trust_score`, `trust_weight`, `public_key`, `endpoint_url`, `domain_verified`, `show_on_hub`, plus optional Ed25519 `signed_bundle`). Never exposes private keys, IPs, or API secrets. |
+| `GET` | `/.well-known/lfs-ors.json` | Publisher identity, active Ed25519 `public_key` / `public_keys[]`, `feed_url`, `info_url`, `attestations_url`. |
+| `GET` | `/api/v1/federation/events?after=<cursor>&limit=100` | Paginated append-only `RaceEvent v1` feed (also accepts `?after_id=0` and optional `server_id` filter; returns `next_cursor`, `next_after_id`, `has_more`, `events[]`). |
+| `GET` | `/api/v1/federation/info` | Indexer identity, Ed25519 public key, counts, supported rating engines (`ors-elo/1.0`, `per-server`). |
+| `GET` | `/api/v1/federation/attestations` | Optional public trust/domain metadata and Ed25519-signed `signed_bundle`. Never exposes private keys, IPs, or API secrets. |
+
+Live reference discovery on `lfsrank.com`: [`https://lfsrank.com/.well-known/lfs-ors.json`](https://lfsrank.com/.well-known/lfs-ors.json).
 
 ---
 
-## 5. Web of Trust & Automatic Deterministic Trust Progression
+## 5. Provenance, Domain Trust & Portal Choice
 
-- **Server-Owner Gate:** Only registered LFS server owners may operate a Validator Node (linked to at least one owned server). No host renaming or static IP addresses are required.
-- **Bidirectional Peer Sync (`endpoint_url`):** Registered validators may publish an optional HTTPS `endpoint_url` so the Genesis node and peer validators both pull `/api/v1/federation/events` every 60 seconds with SSRF protection and Ed25519 verification.
-- **Deterministic Trust Rules (Computed Identically by Every Validator):**
-  - **Level 0 — `Probation`** (`trust_weight = 0.25`): Instant entry upon registering a server public key. Auto-demoted back to Level 0 if race anomaly/flood ratio exceeds `25%` (`>= 4` races, races `< 60s` apart or `< 2` drivers).
-  - **Level 1 — `Verified`** (`trust_weight = 0.75`): Reached automatically when a server accumulates `>= 15` valid signed races, `>= 10` distinct drivers, and `>= 7` active UTC days (`<= 15%` anomalies), **or** verifies domain ownership via `https://<domain>/.well-known/lfs-ors.json` (`{"public_key": "<64-hex>"}`).
-  - **Level 2 — `Trusted`** (`trust_weight = 1.00`): Reached automatically at `>= 50` valid signed races, `>= 25` distinct drivers, and `>= 30` active UTC days (`<= 10%` anomalies).
-  - **Level 3 — `Official / Founding`** (`trust_weight = 1.00`): Bootstrap genesis anchor (`lfsrank.com`, publishing Ed25519 `signed_bundle` attestations) and founding independent validators.
-- **Hub Opt-Out (`show_on_hub`):** Any server may keep full federation participation while setting `show_on_hub = false` to omit its results from third-party hub portals like `lfsrank.com`.
-- **Optional PubStat Shadow Audit:** Operators may supply an LFSWorld `LFS_PUBSTAT_IDK` key to cross-check live `hosts` snapshots against recent events in shadow mode without renaming hosts or storing IPs.
+- **What Ed25519 Signatures Prove:** A valid signature proves **domain/publisher accountability** (that `example.org` signed that race payload), not cryptographic proof from inside the LFS game engine that a race occurred. Without engine-signed MPRs or an upstream master data stream, provenance rests on publisher reputation and portal curation.
+- **Portal Curatorial Freedom:** Every indexing portal is free to choose which domain feeds to crawl, which filters to apply (e.g. minimum human drivers, flood spacing, allowed combos/tiers), and how to weight them in its own leaderboards.
+- **Optional Reference Trust Progression (`lfsrank.com` Hub Policy):**
+  - **Level 0 — `Probation`** (`trust_weight = 0.25`): Newly added unverified source, or auto-demoted if anomaly ratio exceeds `25%` (`>= 4` races, races `< 60s` apart or `< 2` drivers).
+  - **Level 1 — `Verified`** (`trust_weight = 0.75`): Domain ownership verified via `/.well-known/lfs-ors.json`, or `>= 15` valid races, `>= 10` distinct drivers, and `>= 7` active UTC days (`<= 15%` anomalies).
+  - **Level 2 — `Trusted`** (`trust_weight = 1.00`): Curated / established (`>= 50` valid signed races, `>= 25` distinct drivers, `>= 30` active UTC days, `<= 10%` anomalies).
+  - **Level 3 — `Founding`** (`trust_weight = 1.00`): Bootstrap feed (`lfsrank.com`).
+- **External Attestation Layer (PubStat / Future Master Stream):** Indexers may cross-check events against LFSWorld PubStat snapshots or a future official LFS master data stream as an independent verification layer without changing the `RaceEvent v1` feed format.
+- **Hub Opt-Out (`show_on_hub`):** Hosted servers on `lfsrank.com` may set `show_on_hub = false` to omit results from third-party hub boards while keeping federation feeds intact.
 
 ---
 
@@ -131,27 +155,33 @@ Any compliant validator calculates identical ratings by executing these exact st
 
 ---
 
-## 7. 20-Line Python Quickstart (Local Keygen + Signed Push)
+## 7. Minimal Publisher Quickstart (Python — Sign & Serve Your Own Feed)
 
 ```python
-import json, urllib.request
+import hashlib, json
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives import serialization
 
-priv = Ed25519PrivateKey.generate()  # Save priv.private_bytes_raw() locally!
+priv = Ed25519PrivateKey.generate()  # Persist raw seed on your server!
 pub_hex = priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
 
-def post(payload, sign=False):
-    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    headers = {"Content-Type": "application/json"}
-    if sign:
-        headers.update({"X-API-KEY": pub_hex, "X-Signature": priv.sign(raw).hex()})
-    req = urllib.request.Request("https://lfsrank.com/api/api_ingest.php", data=raw, headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=10) as r:
-        return json.loads(r.read().decode("utf-8"))
+# 1. Serve statically at https://your-domain.example/.well-known/lfs-ors.json:
+well_known = {
+    "spec": "lfs-ors/1.0",
+    "name": "My LFS Community",
+    "public_key": pub_hex,
+    "feed_url": "https://your-domain.example/api/lfs-ors/events",
+}
 
-# 1. Bind local public key once using your SRV_ invite token from lfsrank.com/servers.php
-print(post({"action": "redeem_server_token", "token": "SRV_YOUR_TOKEN", "new_key": pub_hex}))
-# 2. Send Ed25519-signed requests (private key never leaves your server)
-print(post({"action": "ping"}, sign=True))
+# 2. Sign each finished race into a canonical RaceEvent v1 object:
+def sign_race_event(ev: dict) -> dict:
+    body = {k: v for k, v in ev.items() if k not in ("event_id", "signature", "seq_id")}
+    body["spec"] = "lfs-ors/1.0"
+    body["server_pubkey"] = pub_hex
+    canon = lambda obj: json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    body["event_id"] = hashlib.sha256(canon(body)).hexdigest()
+    body["signature"] = priv.sign(canon(body)).hex()
+    return body
 ```
+
+*(Single game servers without their own web domain can instead call `POST https://lfsrank.com/api/api_ingest.php` using `redeem_server_token` with `SRV_YOUR_TOKEN` and Ed25519 `X-Signature` headers.)*
